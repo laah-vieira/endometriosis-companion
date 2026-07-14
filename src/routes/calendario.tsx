@@ -8,7 +8,7 @@ import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 export const Route = createFileRoute("/calendario")({
   head: () => ({
     meta: [
-      { title: "Calendário menstrual — Petala" },
+      { title: "Calendário menstrual — Girassol" },
       { name: "description", content: "Acompanhe menstruação, ovulação, sintomas e consultas." },
     ],
   }),

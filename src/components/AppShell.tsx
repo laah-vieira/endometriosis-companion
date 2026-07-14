@@ -7,7 +7,7 @@ import {
   FileText,
   BookOpen,
   Bell,
-  Flower2,
+  Sun,
 } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -30,10 +30,10 @@ export function AppShell({ children }: { children: ReactNode }) {
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-sidebar-border bg-sidebar px-5 py-6 lg:flex">
         <Link to="/" className="mb-8 flex items-center gap-2.5">
           <span className="grid h-9 w-9 place-items-center rounded-full bg-primary text-primary-foreground">
-            <Flower2 className="h-5 w-5" />
+            <Sun className="h-5 w-5" />
           </span>
           <div className="leading-tight">
-            <div className="font-display text-lg font-semibold">Petala</div>
+            <div className="font-display text-lg font-semibold">Girassol</div>
             <div className="text-xs text-muted-foreground">Cuidando de você</div>
           </div>
         </Link>
@@ -58,7 +58,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           })}
         </nav>
         <div className="mt-4 rounded-2xl bg-warm p-4 text-xs text-warm-foreground">
-          <p className="font-medium">Protótipo Petala</p>
+          <p className="font-medium">Protótipo Girassol</p>
           <p className="mt-1 text-muted-foreground">
             Dados salvos apenas no seu navegador.
           </p>
@@ -69,9 +69,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-20 flex items-center justify-between border-b border-border bg-background/80 px-4 py-3 backdrop-blur lg:hidden">
         <Link to="/" className="flex items-center gap-2">
           <span className="grid h-8 w-8 place-items-center rounded-full bg-primary text-primary-foreground">
-            <Flower2 className="h-4 w-4" />
+            <Sun className="h-4 w-4" />
           </span>
-          <span className="font-display text-base font-semibold">Petala</span>
+          <span className="font-display text-base font-semibold">Girassol</span>
         </Link>
       </header>
 

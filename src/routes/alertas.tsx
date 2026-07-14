@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 export const Route = createFileRoute("/alertas")({
   head: () => ({
     meta: [
-      { title: "Alertas inteligentes — Petala" },
+      { title: "Alertas inteligentes — Girassol" },
       { name: "description", content: "Padrões e lembretes personalizados a partir dos seus registros." },
     ],
   }),

@@ -6,7 +6,7 @@ import { FileDown, FileText } from "lucide-react";
 export const Route = createFileRoute("/relatorio")({
   head: () => ({
     meta: [
-      { title: "Relatório médico — Petala" },
+      { title: "Relatório médico — Girassol" },
       { name: "description", content: "Gere um PDF completo para levar à consulta." },
     ],
   }),
@@ -25,12 +25,12 @@ function RelatorioPage() {
     const W = doc.internal.pageSize.getWidth();
     let y = 60;
 
-    doc.setFillColor(232, 139, 139);
+    doc.setFillColor(240, 180, 40);
     doc.rect(0, 0, W, 90, "F");
-    doc.setTextColor(255, 255, 255);
+    doc.setTextColor(60, 45, 15);
     doc.setFont("helvetica", "bold");
     doc.setFontSize(22);
-    doc.text("Relatório Petala", 40, 50);
+    doc.text("Relatório Girassol", 40, 50);
     doc.setFontSize(11);
     doc.setFont("helvetica", "normal");
     doc.text(
@@ -123,9 +123,9 @@ function RelatorioPage() {
 
     doc.setFontSize(9);
     doc.setTextColor(130, 120, 130);
-    doc.text("Gerado por Petala — cuidado diário com endometriose", 40, 820);
+    doc.text("Gerado por Girassol — cuidado diário com endometriose", 40, 820);
 
-    doc.save("relatorio-petala.pdf");
+    doc.save("relatorio-girassol.pdf");
   };
 
   return (

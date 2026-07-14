@@ -9,7 +9,7 @@ import { toast, Toaster } from "sonner";
 export const Route = createFileRoute("/diario")({
   head: () => ({
     meta: [
-      { title: "Diário de sintomas — Petala" },
+      { title: "Diário de sintomas — Girassol" },
       { name: "description", content: "Registre seus sintomas de endometriose em menos de 30 segundos." },
     ],
   }),

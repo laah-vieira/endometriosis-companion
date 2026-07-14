@@ -6,7 +6,7 @@ import { BookOpen, ChevronRight, X } from "lucide-react";
 export const Route = createFileRoute("/biblioteca")({
   head: () => ({
     meta: [
-      { title: "Biblioteca — Petala" },
+      { title: "Biblioteca — Girassol" },
       { name: "description", content: "Conteúdo confiável sobre endometriose, alimentação, exercícios e emergência." },
     ],
   }),
