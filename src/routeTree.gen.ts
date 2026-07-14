@@ -13,6 +13,7 @@ import { Route as RelatorioRouteImport } from './routes/relatorio'
 import { Route as MedicacoesRouteImport } from './routes/medicacoes'
 import { Route as DiarioRouteImport } from './routes/diario'
 import { Route as CalendarioRouteImport } from './routes/calendario'
+import { Route as BibliotecaRouteImport } from './routes/biblioteca'
 import { Route as IndexRouteImport } from './routes/index'
 
 const RelatorioRoute = RelatorioRouteImport.update({
@@ -35,6 +36,11 @@ const CalendarioRoute = CalendarioRouteImport.update({
   path: '/calendario',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BibliotecaRoute = BibliotecaRouteImport.update({
+  id: '/biblioteca',
+  path: '/biblioteca',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -43,6 +49,7 @@ const IndexRoute = IndexRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/biblioteca': typeof BibliotecaRoute
   '/calendario': typeof CalendarioRoute
   '/diario': typeof DiarioRoute
   '/medicacoes': typeof MedicacoesRoute
@@ -50,6 +57,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/biblioteca': typeof BibliotecaRoute
   '/calendario': typeof CalendarioRoute
   '/diario': typeof DiarioRoute
   '/medicacoes': typeof MedicacoesRoute
@@ -58,6 +66,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/biblioteca': typeof BibliotecaRoute
   '/calendario': typeof CalendarioRoute
   '/diario': typeof DiarioRoute
   '/medicacoes': typeof MedicacoesRoute
@@ -65,12 +74,25 @@ export interface FileRoutesById {
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/calendario' | '/diario' | '/medicacoes' | '/relatorio'
+  fullPaths:
+    | '/'
+    | '/biblioteca'
+    | '/calendario'
+    | '/diario'
+    | '/medicacoes'
+    | '/relatorio'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/calendario' | '/diario' | '/medicacoes' | '/relatorio'
+  to:
+    | '/'
+    | '/biblioteca'
+    | '/calendario'
+    | '/diario'
+    | '/medicacoes'
+    | '/relatorio'
   id:
     | '__root__'
     | '/'
+    | '/biblioteca'
     | '/calendario'
     | '/diario'
     | '/medicacoes'
@@ -79,6 +101,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  BibliotecaRoute: typeof BibliotecaRoute
   CalendarioRoute: typeof CalendarioRoute
   DiarioRoute: typeof DiarioRoute
   MedicacoesRoute: typeof MedicacoesRoute
@@ -115,6 +138,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CalendarioRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/biblioteca': {
+      id: '/biblioteca'
+      path: '/biblioteca'
+      fullPath: '/biblioteca'
+      preLoaderRoute: typeof BibliotecaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -127,6 +157,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  BibliotecaRoute: BibliotecaRoute,
   CalendarioRoute: CalendarioRoute,
   DiarioRoute: DiarioRoute,
   MedicacoesRoute: MedicacoesRoute,
