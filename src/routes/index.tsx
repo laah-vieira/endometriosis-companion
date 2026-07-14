@@ -2,7 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useEffect } from "react";
 import { AppShell } from "@/components/AppShell";
 import { useDB, useHydrated } from "@/lib/hooks";
-import { ensureSeed, today } from "@/lib/storage";
+import { ensureSeed } from "@/lib/seed";
+import { today } from "@/lib/storage";
 import {
   Activity,
   CalendarHeart,
