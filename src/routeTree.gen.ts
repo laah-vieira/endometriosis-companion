@@ -9,10 +9,16 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as MedicacoesRouteImport } from './routes/medicacoes'
 import { Route as DiarioRouteImport } from './routes/diario'
 import { Route as CalendarioRouteImport } from './routes/calendario'
 import { Route as IndexRouteImport } from './routes/index'
 
+const MedicacoesRoute = MedicacoesRouteImport.update({
+  id: '/medicacoes',
+  path: '/medicacoes',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DiarioRoute = DiarioRouteImport.update({
   id: '/diario',
   path: '/diario',
@@ -33,34 +39,45 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/calendario': typeof CalendarioRoute
   '/diario': typeof DiarioRoute
+  '/medicacoes': typeof MedicacoesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/calendario': typeof CalendarioRoute
   '/diario': typeof DiarioRoute
+  '/medicacoes': typeof MedicacoesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/calendario': typeof CalendarioRoute
   '/diario': typeof DiarioRoute
+  '/medicacoes': typeof MedicacoesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/calendario' | '/diario'
+  fullPaths: '/' | '/calendario' | '/diario' | '/medicacoes'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/calendario' | '/diario'
-  id: '__root__' | '/' | '/calendario' | '/diario'
+  to: '/' | '/calendario' | '/diario' | '/medicacoes'
+  id: '__root__' | '/' | '/calendario' | '/diario' | '/medicacoes'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CalendarioRoute: typeof CalendarioRoute
   DiarioRoute: typeof DiarioRoute
+  MedicacoesRoute: typeof MedicacoesRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/medicacoes': {
+      id: '/medicacoes'
+      path: '/medicacoes'
+      fullPath: '/medicacoes'
+      preLoaderRoute: typeof MedicacoesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/diario': {
       id: '/diario'
       path: '/diario'
@@ -89,6 +106,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CalendarioRoute: CalendarioRoute,
   DiarioRoute: DiarioRoute,
+  MedicacoesRoute: MedicacoesRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
