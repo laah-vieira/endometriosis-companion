@@ -9,7 +9,7 @@ import { toast, Toaster } from "sonner";
 export const Route = createFileRoute("/medicacoes")({
   head: () => ({
     meta: [
-      { title: "Medicações — Petala" },
+      { title: "Medicações — Girassol" },
       { name: "description", content: "Cadastre medicações e receba lembretes de horários." },
     ],
   }),

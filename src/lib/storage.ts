@@ -56,12 +56,70 @@ export interface Appointment {
   notes?: string;
 }
 
+export interface SleepEntry {
+  id: string;
+  date: string; // yyyy-mm-dd
+  createdAt: string;
+  hours: number; // horas dormidas
+  quality: 1 | 2 | 3 | 4 | 5;
+  notes?: string;
+}
+
+export type MealType = "cafe" | "almoco" | "jantar" | "lanche";
+
+export interface FoodEntry {
+  id: string;
+  date: string; // yyyy-mm-dd
+  createdAt: string;
+  meal: MealType;
+  description: string;
+  triggers: string[]; // possíveis gatilhos: glúten, lactose, cafeína...
+  notes?: string;
+}
+
+export type ExerciseIntensity = "leve" | "moderado" | "intenso";
+
+export interface ExerciseEntry {
+  id: string;
+  date: string; // yyyy-mm-dd
+  createdAt: string;
+  type: string; // caminhada, yoga, pilates...
+  minutes: number;
+  intensity: ExerciseIntensity;
+  notes?: string;
+}
+
+export interface Surgery {
+  id: string;
+  date: string; // yyyy-mm-dd
+  name: string; // ex.: Laparoscopia
+  hospital?: string;
+  surgeon?: string;
+  notes?: string;
+}
+
+export interface Exam {
+  id: string;
+  date: string; // yyyy-mm-dd
+  createdAt: string;
+  name: string; // ex.: Ultrassom transvaginal
+  fileName: string;
+  fileType: string; // mime
+  dataUrl: string; // base64 data URL (protótipo)
+  notes?: string;
+}
+
 interface DB {
   symptoms: SymptomEntry[];
   periods: PeriodEntry[];
   medications: Medication[];
   medLogs: MedLog[];
   appointments: Appointment[];
+  sleep: SleepEntry[];
+  food: FoodEntry[];
+  exercise: ExerciseEntry[];
+  surgeries: Surgery[];
+  exams: Exam[];
 }
 
 const KEY = "endo:db:v1";
@@ -72,6 +130,11 @@ const empty: DB = {
   medications: [],
   medLogs: [],
   appointments: [],
+  sleep: [],
+  food: [],
+  exercise: [],
+  surgeries: [],
+  exams: [],
 };
 
 function isBrowser() {

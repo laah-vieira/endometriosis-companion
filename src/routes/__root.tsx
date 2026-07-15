@@ -77,13 +77,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Petala — Cuidado diário com endometriose" },
+      { title: "Girassol — Cuidado diário com endometriose" },
       {
         name: "description",
         content:
           "Registre sintomas, ciclo, medicações e gere relatórios para seu médico. Cuidado acolhedor para quem convive com endometriose.",
       },
-      { property: "og:title", content: "Petala — Cuidado diário com endometriose" },
+      { property: "og:title", content: "Girassol — Cuidado diário com endometriose" },
       {
         property: "og:description",
         content:

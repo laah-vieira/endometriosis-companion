@@ -45,36 +45,36 @@
 :root {
   --radius: 1rem;
 
-  /* Warm, caring palette: cream, blush, rose, plum */
-  --background: oklch(0.985 0.012 40);       /* #FDF6F3 cream */
-  --foreground: oklch(0.28 0.03 340);        /* deep plum */
+  /* Warm sunflower palette: cream, golden yellow, amber, warm brown */
+  --background: oklch(0.985 0.02 95);        /* soft warm cream */
+  --foreground: oklch(0.3 0.05 70);          /* deep sunflower-center brown */
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.28 0.03 340);
+  --card-foreground: oklch(0.3 0.05 70);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.28 0.03 340);
+  --popover-foreground: oklch(0.3 0.05 70);
 
-  --primary: oklch(0.68 0.14 15);            /* rose #E88B8B */
-  --primary-foreground: oklch(0.99 0.005 40);
-  --secondary: oklch(0.92 0.04 20);          /* blush #F4C2C2 */
-  --secondary-foreground: oklch(0.32 0.05 340);
-  --muted: oklch(0.96 0.015 40);
-  --muted-foreground: oklch(0.5 0.04 340);
-  --accent: oklch(0.88 0.06 25);
-  --accent-foreground: oklch(0.28 0.03 340);
+  --primary: oklch(0.8 0.16 85);             /* sunflower golden yellow */
+  --primary-foreground: oklch(0.3 0.06 70);
+  --secondary: oklch(0.93 0.07 95);          /* pale petal yellow */
+  --secondary-foreground: oklch(0.34 0.06 70);
+  --muted: oklch(0.96 0.025 95);
+  --muted-foreground: oklch(0.52 0.05 75);
+  --accent: oklch(0.88 0.11 88);             /* warm amber */
+  --accent-foreground: oklch(0.3 0.06 70);
 
-  --warm: oklch(0.94 0.03 40);
-  --warm-foreground: oklch(0.35 0.05 340);
-  --plum: oklch(0.35 0.06 340);              /* #4A3B4A */
+  --warm: oklch(0.95 0.05 92);
+  --warm-foreground: oklch(0.38 0.06 70);
+  --plum: oklch(0.36 0.06 70);               /* deep sunflower-center brown */
 
   --destructive: oklch(0.58 0.22 27);
   --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.9 0.02 25);
-  --input: oklch(0.92 0.02 25);
-  --ring: oklch(0.68 0.14 15);
+  --border: oklch(0.9 0.03 90);
+  --input: oklch(0.92 0.03 90);
+  --ring: oklch(0.8 0.16 85);
 
-  --sidebar: oklch(0.97 0.02 30);
-  --sidebar-foreground: oklch(0.32 0.04 340);
-  --sidebar-border: oklch(0.9 0.02 25);
+  --sidebar: oklch(0.97 0.04 92);
+  --sidebar-foreground: oklch(0.34 0.05 70);
+  --sidebar-border: oklch(0.9 0.03 90);
 }
 
 @layer base {
@@ -92,5 +92,5 @@
   background-color: var(--color-card);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-2xl);
-  box-shadow: 0 1px 2px oklch(0.7 0.05 340 / 0.06), 0 8px 24px -12px oklch(0.7 0.1 15 / 0.15);
+  box-shadow: 0 1px 2px oklch(0.7 0.05 85 / 0.08), 0 8px 24px -12px oklch(0.65 0.14 85 / 0.2);
 }
