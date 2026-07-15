@@ -9,17 +9,45 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as SaudeRouteImport } from './routes/saude'
+import { Route as ResumoRouteImport } from './routes/resumo'
 import { Route as RelatorioRouteImport } from './routes/relatorio'
+import { Route as RegistrosRouteImport } from './routes/registros'
+import { Route as ProfissionaisRouteImport } from './routes/profissionais'
 import { Route as MedicacoesRouteImport } from './routes/medicacoes'
+import { Route as DispositivosRouteImport } from './routes/dispositivos'
 import { Route as DiarioRouteImport } from './routes/diario'
+import { Route as ComunidadeRouteImport } from './routes/comunidade'
 import { Route as CalendarioRouteImport } from './routes/calendario'
 import { Route as BibliotecaRouteImport } from './routes/biblioteca'
 import { Route as AlertasRouteImport } from './routes/alertas'
+import { Route as AcompanhantesRouteImport } from './routes/acompanhantes'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ApiResumoRouteImport } from './routes/api/resumo'
 
+const SaudeRoute = SaudeRouteImport.update({
+  id: '/saude',
+  path: '/saude',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResumoRoute = ResumoRouteImport.update({
+  id: '/resumo',
+  path: '/resumo',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RelatorioRoute = RelatorioRouteImport.update({
   id: '/relatorio',
   path: '/relatorio',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegistrosRoute = RegistrosRouteImport.update({
+  id: '/registros',
+  path: '/registros',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfissionaisRoute = ProfissionaisRouteImport.update({
+  id: '/profissionais',
+  path: '/profissionais',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MedicacoesRoute = MedicacoesRouteImport.update({
@@ -27,9 +55,19 @@ const MedicacoesRoute = MedicacoesRouteImport.update({
   path: '/medicacoes',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DispositivosRoute = DispositivosRouteImport.update({
+  id: '/dispositivos',
+  path: '/dispositivos',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DiarioRoute = DiarioRouteImport.update({
   id: '/diario',
   path: '/diario',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ComunidadeRoute = ComunidadeRouteImport.update({
+  id: '/comunidade',
+  path: '/comunidade',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CalendarioRoute = CalendarioRouteImport.update({
@@ -47,87 +85,181 @@ const AlertasRoute = AlertasRouteImport.update({
   path: '/alertas',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AcompanhantesRoute = AcompanhantesRouteImport.update({
+  id: '/acompanhantes',
+  path: '/acompanhantes',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiResumoRoute = ApiResumoRouteImport.update({
+  id: '/api/resumo',
+  path: '/api/resumo',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/acompanhantes': typeof AcompanhantesRoute
   '/alertas': typeof AlertasRoute
   '/biblioteca': typeof BibliotecaRoute
   '/calendario': typeof CalendarioRoute
+  '/comunidade': typeof ComunidadeRoute
   '/diario': typeof DiarioRoute
+  '/dispositivos': typeof DispositivosRoute
   '/medicacoes': typeof MedicacoesRoute
+  '/profissionais': typeof ProfissionaisRoute
+  '/registros': typeof RegistrosRoute
   '/relatorio': typeof RelatorioRoute
+  '/resumo': typeof ResumoRoute
+  '/saude': typeof SaudeRoute
+  '/api/resumo': typeof ApiResumoRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/acompanhantes': typeof AcompanhantesRoute
   '/alertas': typeof AlertasRoute
   '/biblioteca': typeof BibliotecaRoute
   '/calendario': typeof CalendarioRoute
+  '/comunidade': typeof ComunidadeRoute
   '/diario': typeof DiarioRoute
+  '/dispositivos': typeof DispositivosRoute
   '/medicacoes': typeof MedicacoesRoute
+  '/profissionais': typeof ProfissionaisRoute
+  '/registros': typeof RegistrosRoute
   '/relatorio': typeof RelatorioRoute
+  '/resumo': typeof ResumoRoute
+  '/saude': typeof SaudeRoute
+  '/api/resumo': typeof ApiResumoRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/acompanhantes': typeof AcompanhantesRoute
   '/alertas': typeof AlertasRoute
   '/biblioteca': typeof BibliotecaRoute
   '/calendario': typeof CalendarioRoute
+  '/comunidade': typeof ComunidadeRoute
   '/diario': typeof DiarioRoute
+  '/dispositivos': typeof DispositivosRoute
   '/medicacoes': typeof MedicacoesRoute
+  '/profissionais': typeof ProfissionaisRoute
+  '/registros': typeof RegistrosRoute
   '/relatorio': typeof RelatorioRoute
+  '/resumo': typeof ResumoRoute
+  '/saude': typeof SaudeRoute
+  '/api/resumo': typeof ApiResumoRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/acompanhantes'
     | '/alertas'
     | '/biblioteca'
     | '/calendario'
+    | '/comunidade'
     | '/diario'
+    | '/dispositivos'
     | '/medicacoes'
+    | '/profissionais'
+    | '/registros'
     | '/relatorio'
+    | '/resumo'
+    | '/saude'
+    | '/api/resumo'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/acompanhantes'
     | '/alertas'
     | '/biblioteca'
     | '/calendario'
+    | '/comunidade'
     | '/diario'
+    | '/dispositivos'
     | '/medicacoes'
+    | '/profissionais'
+    | '/registros'
     | '/relatorio'
+    | '/resumo'
+    | '/saude'
+    | '/api/resumo'
   id:
     | '__root__'
     | '/'
+    | '/acompanhantes'
     | '/alertas'
     | '/biblioteca'
     | '/calendario'
+    | '/comunidade'
     | '/diario'
+    | '/dispositivos'
     | '/medicacoes'
+    | '/profissionais'
+    | '/registros'
     | '/relatorio'
+    | '/resumo'
+    | '/saude'
+    | '/api/resumo'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AcompanhantesRoute: typeof AcompanhantesRoute
   AlertasRoute: typeof AlertasRoute
   BibliotecaRoute: typeof BibliotecaRoute
   CalendarioRoute: typeof CalendarioRoute
+  ComunidadeRoute: typeof ComunidadeRoute
   DiarioRoute: typeof DiarioRoute
+  DispositivosRoute: typeof DispositivosRoute
   MedicacoesRoute: typeof MedicacoesRoute
+  ProfissionaisRoute: typeof ProfissionaisRoute
+  RegistrosRoute: typeof RegistrosRoute
   RelatorioRoute: typeof RelatorioRoute
+  ResumoRoute: typeof ResumoRoute
+  SaudeRoute: typeof SaudeRoute
+  ApiResumoRoute: typeof ApiResumoRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/saude': {
+      id: '/saude'
+      path: '/saude'
+      fullPath: '/saude'
+      preLoaderRoute: typeof SaudeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/resumo': {
+      id: '/resumo'
+      path: '/resumo'
+      fullPath: '/resumo'
+      preLoaderRoute: typeof ResumoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/relatorio': {
       id: '/relatorio'
       path: '/relatorio'
       fullPath: '/relatorio'
       preLoaderRoute: typeof RelatorioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/registros': {
+      id: '/registros'
+      path: '/registros'
+      fullPath: '/registros'
+      preLoaderRoute: typeof RegistrosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profissionais': {
+      id: '/profissionais'
+      path: '/profissionais'
+      fullPath: '/profissionais'
+      preLoaderRoute: typeof ProfissionaisRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/medicacoes': {
@@ -137,11 +269,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MedicacoesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dispositivos': {
+      id: '/dispositivos'
+      path: '/dispositivos'
+      fullPath: '/dispositivos'
+      preLoaderRoute: typeof DispositivosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/diario': {
       id: '/diario'
       path: '/diario'
       fullPath: '/diario'
       preLoaderRoute: typeof DiarioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/comunidade': {
+      id: '/comunidade'
+      path: '/comunidade'
+      fullPath: '/comunidade'
+      preLoaderRoute: typeof ComunidadeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/calendario': {
@@ -165,6 +311,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AlertasRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/acompanhantes': {
+      id: '/acompanhantes'
+      path: '/acompanhantes'
+      fullPath: '/acompanhantes'
+      preLoaderRoute: typeof AcompanhantesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -172,17 +325,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/resumo': {
+      id: '/api/resumo'
+      path: '/api/resumo'
+      fullPath: '/api/resumo'
+      preLoaderRoute: typeof ApiResumoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AcompanhantesRoute: AcompanhantesRoute,
   AlertasRoute: AlertasRoute,
   BibliotecaRoute: BibliotecaRoute,
   CalendarioRoute: CalendarioRoute,
+  ComunidadeRoute: ComunidadeRoute,
   DiarioRoute: DiarioRoute,
+  DispositivosRoute: DispositivosRoute,
   MedicacoesRoute: MedicacoesRoute,
+  ProfissionaisRoute: ProfissionaisRoute,
+  RegistrosRoute: RegistrosRoute,
   RelatorioRoute: RelatorioRoute,
+  ResumoRoute: ResumoRoute,
+  SaudeRoute: SaudeRoute,
+  ApiResumoRoute: ApiResumoRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
