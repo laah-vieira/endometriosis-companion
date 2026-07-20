@@ -9,13 +9,14 @@ import {
   Bell,
   Sun,
   ClipboardPlus,
-  Sparkles,
   Users,
   Stethoscope,
   HeartHandshake,
   Watch,
+  MoreHorizontal,
+  X,
 } from "lucide-react";
-import type { ReactNode } from "react";
+import { type ReactNode, useState, useEffect } from "react";
 
 type NavItem = { to: string; label: string; icon: typeof LayoutDashboard };
 
@@ -34,7 +35,6 @@ const sections: { title: string; items: NavItem[] }[] = [
     title: "Insights",
     items: [
       { to: "/relatorio", label: "Relatório", icon: FileText },
-      { to: "/resumo", label: "Resumo IA", icon: Sparkles },
       { to: "/alertas", label: "Alertas", icon: Bell },
       { to: "/biblioteca", label: "Biblioteca", icon: BookOpen },
     ],
@@ -55,11 +55,22 @@ const mobileNav: NavItem[] = [
   { to: "/diario", label: "Diário", icon: NotebookPen },
   { to: "/calendario", label: "Calendário", icon: CalendarDays },
   { to: "/medicacoes", label: "Medicações", icon: Pill },
-  { to: "/resumo", label: "Resumo", icon: Sparkles },
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  // Close menu when navigating
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
+
+  // Prevent body scroll when menu is open
+  useEffect(() => {
+    document.body.style.overflow = menuOpen ? "hidden" : "";
+    return () => { document.body.style.overflow = ""; };
+  }, [menuOpen]);
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -111,7 +122,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      {/* Mobile top nav */}
+      {/* Mobile top bar */}
       <header className="sticky top-0 z-20 flex items-center justify-between border-b border-border bg-background/80 px-4 py-3 backdrop-blur lg:hidden">
         <Link to="/" className="flex items-center gap-2">
           <span className="grid h-8 w-8 place-items-center rounded-full bg-primary text-primary-foreground">
@@ -145,7 +156,94 @@ export function AppShell({ children }: { children: ReactNode }) {
             </Link>
           );
         })}
+
+        {/* "Mais" button */}
+        <button
+          type="button"
+          onClick={() => setMenuOpen(true)}
+          className={
+            "flex flex-col items-center gap-0.5 rounded-lg px-3 py-1.5 text-[10px] " +
+            (menuOpen ? "text-primary" : "text-muted-foreground")
+          }
+        >
+          <MoreHorizontal className="h-5 w-5" />
+          Mais
+        </button>
       </nav>
+
+      {/* Full-menu overlay — always in DOM, shown/hidden via CSS */}
+      <div
+        className="lg:hidden"
+        style={{
+          pointerEvents: menuOpen ? "auto" : "none",
+          visibility: menuOpen ? "visible" : "hidden",
+        }}
+      >
+        {/* Backdrop */}
+        <div
+          className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm transition-opacity duration-200"
+          style={{ opacity: menuOpen ? 1 : 0 }}
+          onClick={() => setMenuOpen(false)}
+        />
+
+        {/* Slide-up drawer */}
+        <div
+          className="fixed inset-x-0 bottom-0 z-50 rounded-t-2xl border-t border-border bg-background transition-transform duration-300"
+          style={{
+            maxHeight: "80dvh",
+            transform: menuOpen ? "translateY(0)" : "translateY(100%)",
+          }}
+        >
+          {/* Header */}
+          <div className="flex items-center justify-between px-5 py-4">
+            <div className="flex items-center gap-2.5">
+              <span className="grid h-8 w-8 place-items-center rounded-full bg-primary text-primary-foreground">
+                <Sun className="h-4 w-4" />
+              </span>
+              <span className="font-display text-base font-semibold">Menu</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setMenuOpen(false)}
+              className="rounded-lg p-1.5 text-muted-foreground hover:bg-warm"
+              aria-label="Fechar menu"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
+
+          {/* Scrollable nav sections */}
+          <nav className="overflow-y-auto px-4 pb-8" style={{ maxHeight: "calc(80dvh - 72px)" }}>
+            {sections.map((section) => (
+              <div key={section.title} className="mb-5">
+                <p className="mb-1.5 px-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                  {section.title}
+                </p>
+                <div className="flex flex-col gap-0.5">
+                  {section.items.map(({ to, label, icon: Icon }) => {
+                    const active = pathname === to;
+                    return (
+                      <Link
+                        key={to}
+                        to={to}
+                        className={
+                          "flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition-colors " +
+                          (active
+                            ? "bg-primary text-primary-foreground"
+                            : "text-foreground hover:bg-warm")
+                        }
+                      >
+                        <Icon className="h-4 w-4 shrink-0" />
+                        {label}
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </nav>
+        </div>
+      </div>
     </div>
   );
 }
