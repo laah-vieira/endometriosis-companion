@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useEffect } from "react";
+import { useMemo, useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { useDB, useHydrated } from "@/lib/hooks";
 import { ensureSeed } from "@/lib/seed";
@@ -85,105 +85,179 @@ function InsightsDoDia() {
   );
 }
 
-function ControlGauge({
-  score,
-  painPct,
-  sleepPct,
-  moodPct,
-}: {
-  score: number;
-  painPct: number;
-  sleepPct: number;
-  moodPct: number;
-}) {
-  const cx = 100, cy = 100, r = 80;
+// Paleta full-yellow — 4 tonalidades do mais escuro (crítico) ao mais vivo (bom)
+const GAUGE_COLORS = {
+  z1:      "#6b2100", // 0–39  · âmbar queimado profundo  (Alto impacto)
+  z2:      "#b45309", // 40–59 · âmbar escuro             (Controle insuficiente)
+  z3:      "#d97706", // 60–79 · âmbar médio              (Atenção)
+  z4:      "#f5c518", // 80–100· amarelo sunflower vivo   (Bem controlada)
+  pointer: "#3d1f00", // marrom profundo
+};
 
-  const pt = (deg: number): [number, number] => {
-    const rad = (deg * Math.PI) / 180;
-    return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
-  };
+function ControlGauge({ score }: { score: number }) {
+  // echarts-for-react usa DOM — carrega apenas no cliente
+  const [ECharts, setECharts] = useState<React.ComponentType<{ option: object; style?: React.CSSProperties; opts?: object }> | null>(null);
 
-  // sweep=0 → counterclockwise on screen → arc passes through TOP
-  const arc = ([x1, y1]: [number, number], [x2, y2]: [number, number]) =>
-    `M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r} ${r} 0 0 0 ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+  useEffect(() => {
+    import("echarts-for-react").then((mod) => {
+      setECharts(() => mod.default);
+    });
+  }, []);
 
-  const p180 = pt(180), p240 = pt(240), p300 = pt(300), p360 = pt(360);
-
-  const needleDeg = 180 + score * 1.8;
-  const needleRad = (needleDeg * Math.PI) / 180;
-  const nx = (cx + 65 * Math.cos(needleRad)).toFixed(1);
-  const ny = (cy + 65 * Math.sin(needleRad)).toFixed(1);
-
+  // 4 zonas: 0–39 / 40–59 / 60–79 / 80–100
   const accentColor =
-    score < 34 ? "#f87171" : score < 67 ? "#f59e0b" : "#34d399";
-  const label =
-    score < 34 ? "Baixo" : score < 67 ? "Moderado" : "Bom";
+    score >= 80 ? GAUGE_COLORS.z4
+    : score >= 60 ? GAUGE_COLORS.z3
+    : score >= 40 ? GAUGE_COLORS.z2
+    : GAUGE_COLORS.z1;
 
-  const factors = [
-    { label: "Dor", pct: painPct, color: "#f87171" },
-    { label: "Sono", pct: sleepPct, color: "#818cf8" },
-    { label: "Humor", pct: moodPct, color: "#fb923c" },
-  ];
+  const description =
+    score >= 80 ? "Bem controlada — continue assim!"
+    : score >= 60 ? "Atenção — mantenha o monitoramento"
+    : score >= 40 ? "Controle insuficiente — requer atenção"
+    : "Alto impacto — busque apoio profissional";
+
+  const option = {
+    backgroundColor: "transparent",
+    series: [
+      {
+        type: "gauge",
+        startAngle: 180,
+        endAngle: 0,
+        min: 0,
+        max: 100,
+        radius: "88%",
+        center: ["50%", "54%"],
+
+        // — Arco principal: 4 tonalidades amarelas com glow —
+        axisLine: {
+          roundCap: true,
+          lineStyle: {
+            width: 36,
+            color: [
+              [0.39, GAUGE_COLORS.z1], // 0–39  Alto impacto
+              [0.59, GAUGE_COLORS.z2], // 40–59 Controle insuficiente
+              [0.79, GAUGE_COLORS.z3], // 60–79 Atenção
+              [1,    GAUGE_COLORS.z4], // 80–100 Bem controlada
+            ],
+            shadowBlur: 20,
+            shadowColor: "rgba(200,130,0,0.45)",
+            shadowOffsetX: 0,
+            shadowOffsetY: 6,
+          },
+        },
+
+        // — Ticks finos entre zonas (detalhe) —
+        axisTick: {
+          show: true,
+          distance: -40,
+          length: 10,
+          splitNumber: 5,
+          lineStyle: { color: "rgba(255,245,200,0.50)", width: 1.5 },
+        },
+
+        // — Divisores maiores a cada 10 pontos —
+        splitLine: {
+          show: true,
+          distance: -44,
+          length: 20,
+          lineStyle: {
+            color: "rgba(255,245,200,0.75)",
+            width: 3,
+            shadowBlur: 6,
+            shadowColor: "rgba(255,200,0,0.4)",
+          },
+        },
+
+        axisLabel: { show: false },
+
+        // — Ponteiro largo sem ponta customizada —
+        pointer: {
+          length: "65%",
+          width: 24,
+          offsetCenter: [0, 0],
+          itemStyle: {
+            color: GAUGE_COLORS.pointer,
+            shadowBlur: 12,
+            shadowColor: "rgba(0,0,0,0.45)",
+            shadowOffsetX: 0,
+            shadowOffsetY: 3,
+          },
+        },
+
+        // — Âncora central com anel dourado —
+        anchor: {
+          show: true,
+          showAbove: true,
+          size: 22,
+          icon: "circle",
+          offsetCenter: [0, 0],
+          keepAspect: false,
+          itemStyle: {
+            color: GAUGE_COLORS.pointer,
+            shadowBlur: 10,
+            shadowColor: "rgba(0,0,0,0.4)",
+            borderColor: "#f5c518",
+            borderWidth: 3,
+          },
+        },
+
+        // — Valor numérico abaixo do pivô do ponteiro —
+        detail: {
+          show: true,
+          valueAnimation: true,
+          offsetCenter: [0, "68%"],
+          fontSize: 46,
+          fontWeight: "bold",
+          fontFamily: "Fraunces, Georgia, serif",
+          color: accentColor,
+          shadowBlur: 8,
+          shadowColor: "rgba(180,100,0,0.3)",
+          formatter: (v: number) => `${Math.round(v)}`,
+        },
+
+        data: [{ value: score }],
+      },
+    ],
+  };
 
   return (
     <div className="flex flex-col items-center">
-      <svg
-        viewBox="0 0 200 106"
-        className="w-full max-w-[220px]"
-        aria-label={`Índice de controle: ${score} de 100 — ${label}`}
-      >
-        {/* Track */}
-        <path
-          d={arc(p180, p360)}
-          fill="none"
-          stroke="oklch(0.92 0.015 85)"
-          strokeWidth="18"
-          strokeLinecap="round"
+      {ECharts ? (
+        <ECharts
+          option={option}
+          style={{ width: "100%", maxWidth: 420, height: 260 }}
+          opts={{ renderer: "canvas" }}
         />
-        {/* Colored zones */}
-        <path d={arc(p180, p240)} fill="none" stroke="#fca5a5" strokeWidth="14" strokeLinecap="butt" />
-        <path d={arc(p240, p300)} fill="none" stroke="#fde68a" strokeWidth="14" strokeLinecap="butt" />
-        <path d={arc(p300, p360)} fill="none" stroke="#6ee7b7" strokeWidth="14" strokeLinecap="round" />
-        {/* Zone dividers */}
-        {[240, 300].map((deg) => {
-          const rad = (deg * Math.PI) / 180;
-          return (
-            <line
-              key={deg}
-              x1={(cx + 87 * Math.cos(rad)).toFixed(1)}
-              y1={(cy + 87 * Math.sin(rad)).toFixed(1)}
-              x2={(cx + 73 * Math.cos(rad)).toFixed(1)}
-              y2={(cy + 73 * Math.sin(rad)).toFixed(1)}
-              stroke="#fff"
-              strokeWidth="2.5"
+      ) : (
+        <div className="flex h-[260px] w-full max-w-[420px] items-center justify-center">
+          <span className="font-display text-5xl font-bold text-muted-foreground/20">—</span>
+        </div>
+      )}
+
+      {/* Status descritivo */}
+      <p className="mt-1 text-base font-semibold text-center" style={{ color: ECharts ? accentColor : undefined }}>
+        {ECharts ? description : "\u00a0"}
+      </p>
+
+      {/* Legenda das zonas */}
+      <div className="mt-4 flex flex-wrap justify-center gap-x-6 gap-y-1.5">
+        {[
+          { color: GAUGE_COLORS.z4, range: "80–100", label: "Bem controlada" },
+          { color: GAUGE_COLORS.z3, range: "60–79",  label: "Atenção" },
+          { color: GAUGE_COLORS.z2, range: "40–59",  label: "Controle insuficiente" },
+          { color: GAUGE_COLORS.z1, range: "0–39",   label: "Alto impacto" },
+        ].map(({ color, range, label }) => (
+          <div key={range} className="flex items-center gap-1.5 whitespace-nowrap">
+            <span
+              className="inline-block h-2.5 w-2.5 flex-shrink-0 rounded-full"
+              style={{ backgroundColor: color, boxShadow: `0 0 6px 1px ${color}99` }}
             />
-          );
-        })}
-        {/* Needle */}
-        <line x1={cx} y1={cy} x2={nx} y2={ny} stroke="#3d1a00" strokeWidth="3" strokeLinecap="round" />
-        <circle cx={cx} cy={cy} r="7" fill="#3d1a00" />
-        <circle cx={cx} cy={cy} r="3" fill="#fff8f0" />
-      </svg>
-
-      {/* Score */}
-      <div className="mt-1 text-center">
-        <p className="font-display text-4xl font-bold leading-none" style={{ color: accentColor }}>
-          {score}
-        </p>
-        <p className="mt-0.5 text-xs text-muted-foreground">de 100 · {label}</p>
-      </div>
-
-      {/* Factor bars */}
-      <div className="mt-4 w-full space-y-2.5 border-t border-border pt-4">
-        {factors.map((f) => (
-          <div key={f.label} className="flex items-center gap-2.5 text-xs">
-            <span className="w-10 shrink-0 text-muted-foreground">{f.label}</span>
-            <div className="flex-1 h-1.5 rounded-full bg-border overflow-hidden">
-              <div
-                className="h-full rounded-full"
-                style={{ width: `${f.pct}%`, backgroundColor: f.color }}
-              />
-            </div>
+            <span className="text-xs text-muted-foreground">
+              <span className="font-medium" style={{ color }}>{range}</span>
+              {" · "}
+              {label}
+            </span>
           </div>
         ))}
       </div>
@@ -352,67 +426,62 @@ function Dashboard() {
           title="Últimos 7 dias"
           icon={<CalendarHeart className="h-4 w-4" />}
         >
-          <MiniBars data={last7DaysPain(db.symptoms)} />
+          <MiniBars data={hydrated ? last7DaysPain(db.symptoms) : Array(7).fill({ label: "", value: 0 })} />
         </Card>
       </section>
 
-      <section className="mt-8 grid gap-6 lg:grid-cols-3">
-        {/* Sintomas recentes */}
-        <div className="lg:col-span-2">
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="font-display text-xl font-semibold">Sintomas recentes</h2>
-            <Link
-              to="/diario"
-              className="text-sm text-primary hover:underline flex items-center gap-1"
-            >
-              Ver diário <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-          <div className="soft-card divide-y divide-border">
-            {hydrated && recent.length === 0 ? (
-              <div className="p-6 text-sm text-muted-foreground">
-                Nenhum sintoma registrado ainda.
-              </div>
-            ) : (
-              recent.map((s) => (
-                <div key={s.id} className="flex items-center gap-4 p-4">
-                  <div className="grid h-11 w-11 place-items-center rounded-full bg-secondary text-secondary-foreground">
-                    <span className="font-display text-lg font-semibold">{s.pain}</span>
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium">
-                      {new Date(s.date + "T00:00").toLocaleDateString("pt-BR", {
-                        weekday: "short",
-                        day: "2-digit",
-                        month: "short",
-                      })}
-                    </p>
-                    <div className="mt-1 flex flex-wrap gap-1.5 text-[11px] text-muted-foreground">
-                      {s.bloating && <Chip icon={<Wind className="h-3 w-3" />}>Inchaço</Chip>}
-                      {s.nausea && <Chip>Náusea</Chip>}
-                      {s.bleeding !== "none" && (
-                        <Chip icon={<Droplets className="h-3 w-3" />}>Sangramento</Chip>
-                      )}
-                      {s.mood <= 2 && <Chip icon={<Frown className="h-3 w-3" />}>Humor baixo</Chip>}
-                    </div>
+      {/* Índice de Controle — full width acima dos sintomas */}
+      <section className="mt-8">
+        <h2 className="mb-3 font-display text-xl font-semibold">
+          Índice de Controle da Endometriose
+        </h2>
+        <div className="soft-card p-5 sm:p-6">
+          <ControlGauge score={controlScore.score} />
+        </div>
+      </section>
+
+      {/* Sintomas recentes */}
+      <section className="mt-6">
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="font-display text-xl font-semibold">Sintomas recentes</h2>
+          <Link
+            to="/diario"
+            className="text-sm text-primary hover:underline flex items-center gap-1"
+          >
+            Ver diário <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+        <div className="soft-card divide-y divide-border">
+          {!hydrated ? null : recent.length === 0 ? (
+            <div className="p-6 text-sm text-muted-foreground">
+              Nenhum sintoma registrado ainda.
+            </div>
+          ) : (
+            recent.map((s) => (
+              <div key={s.id} className="flex items-center gap-4 p-4">
+                <div className="grid h-11 w-11 place-items-center rounded-full bg-secondary text-secondary-foreground">
+                  <span className="font-display text-lg font-semibold">{s.pain}</span>
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-medium">
+                    {new Date(s.date + "T00:00").toLocaleDateString("pt-BR", {
+                      weekday: "short",
+                      day: "2-digit",
+                      month: "short",
+                    })}
+                  </p>
+                  <div className="mt-1 flex flex-wrap gap-1.5 text-[11px] text-muted-foreground">
+                    {s.bloating && <Chip icon={<Wind className="h-3 w-3" />}>Inchaço</Chip>}
+                    {s.nausea && <Chip>Náusea</Chip>}
+                    {s.bleeding !== "none" && (
+                      <Chip icon={<Droplets className="h-3 w-3" />}>Sangramento</Chip>
+                    )}
+                    {s.mood <= 2 && <Chip icon={<Frown className="h-3 w-3" />}>Humor baixo</Chip>}
                   </div>
                 </div>
-              ))
-            )}
-          </div>
-        </div>
-
-        {/* Índice de Controle */}
-        <div>
-          <h2 className="mb-3 font-display text-xl font-semibold">Índice de Controle</h2>
-          <div className="soft-card p-5">
-            <ControlGauge
-              score={controlScore.score}
-              painPct={controlScore.painPct}
-              sleepPct={controlScore.sleepPct}
-              moodPct={controlScore.moodPct}
-            />
-          </div>
+              </div>
+            ))
+          )}
         </div>
       </section>
 

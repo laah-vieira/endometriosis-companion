@@ -32,6 +32,7 @@ export default defineConfig(async ({ command }) => {
         "react/jsx-dev-runtime",
         "@tanstack/react-query",
         "@tanstack/query-core",
+        "echarts",
       ],
     },
     optimizeDeps: {
@@ -41,6 +42,8 @@ export default defineConfig(async ({ command }) => {
         "react-dom/client",
         "react/jsx-runtime",
         "react/jsx-dev-runtime",
+        "echarts",
+        "echarts-for-react",
       ],
     },
     plugins,
