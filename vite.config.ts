@@ -22,7 +22,7 @@ export default defineConfig(async ({ command }) => {
   }
 
   return {
-    server: { host: "::", port: 8080, strictPort: true },
+    server: { host: "0.0.0.0", port: 5000, strictPort: true, allowedHosts: true },
     resolve: {
       alias: { "@": `${process.cwd()}/src` },
       dedupe: [

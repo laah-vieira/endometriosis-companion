@@ -8,7 +8,6 @@ import {
   BookOpen,
   Bell,
   Sun,
-  Moon,
   ClipboardPlus,
   Sparkles,
   Users,
@@ -26,7 +25,6 @@ const sections: { title: string; items: NavItem[] }[] = [
     items: [
       { to: "/", label: "Dashboard", icon: LayoutDashboard },
       { to: "/diario", label: "Diário", icon: NotebookPen },
-      { to: "/registros", label: "Registros", icon: Moon },
       { to: "/calendario", label: "Calendário", icon: CalendarDays },
       { to: "/medicacoes", label: "Medicações", icon: Pill },
       { to: "/saude", label: "Saúde", icon: ClipboardPlus },
@@ -55,8 +53,8 @@ const sections: { title: string; items: NavItem[] }[] = [
 const mobileNav: NavItem[] = [
   { to: "/", label: "Início", icon: LayoutDashboard },
   { to: "/diario", label: "Diário", icon: NotebookPen },
-  { to: "/registros", label: "Registros", icon: Moon },
   { to: "/calendario", label: "Calendário", icon: CalendarDays },
+  { to: "/medicacoes", label: "Medicações", icon: Pill },
   { to: "/resumo", label: "Resumo", icon: Sparkles },
 ];
 
