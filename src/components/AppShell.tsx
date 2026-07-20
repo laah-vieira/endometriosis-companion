@@ -9,7 +9,6 @@ import {
   Bell,
   Sun,
   ClipboardPlus,
-  Sparkles,
   Users,
   Stethoscope,
   HeartHandshake,
@@ -172,70 +171,79 @@ export function AppShell({ children }: { children: ReactNode }) {
         </button>
       </nav>
 
-      {/* Full-menu overlay */}
-      {menuOpen && (
-        <>
-          {/* Backdrop */}
-          <div
-            className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm lg:hidden"
-            onClick={() => setMenuOpen(false)}
-          />
+      {/* Full-menu overlay — always in DOM, shown/hidden via CSS */}
+      <div
+        className="lg:hidden"
+        style={{
+          pointerEvents: menuOpen ? "auto" : "none",
+          visibility: menuOpen ? "visible" : "hidden",
+        }}
+      >
+        {/* Backdrop */}
+        <div
+          className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm transition-opacity duration-200"
+          style={{ opacity: menuOpen ? 1 : 0 }}
+          onClick={() => setMenuOpen(false)}
+        />
 
-          {/* Slide-up drawer */}
-          <div className="fixed inset-x-0 bottom-0 z-50 rounded-t-2xl border-t border-border bg-background pb-safe lg:hidden"
-            style={{ maxHeight: "80dvh" }}
-          >
-            {/* Handle + header */}
-            <div className="flex items-center justify-between px-5 py-4">
-              <div className="flex items-center gap-2.5">
-                <span className="grid h-8 w-8 place-items-center rounded-full bg-primary text-primary-foreground">
-                  <Sun className="h-4 w-4" />
-                </span>
-                <span className="font-display text-base font-semibold">Menu</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setMenuOpen(false)}
-                className="rounded-lg p-1.5 text-muted-foreground hover:bg-warm"
-                aria-label="Fechar menu"
-              >
-                <X className="h-5 w-5" />
-              </button>
+        {/* Slide-up drawer */}
+        <div
+          className="fixed inset-x-0 bottom-0 z-50 rounded-t-2xl border-t border-border bg-background transition-transform duration-300"
+          style={{
+            maxHeight: "80dvh",
+            transform: menuOpen ? "translateY(0)" : "translateY(100%)",
+          }}
+        >
+          {/* Header */}
+          <div className="flex items-center justify-between px-5 py-4">
+            <div className="flex items-center gap-2.5">
+              <span className="grid h-8 w-8 place-items-center rounded-full bg-primary text-primary-foreground">
+                <Sun className="h-4 w-4" />
+              </span>
+              <span className="font-display text-base font-semibold">Menu</span>
             </div>
-
-            {/* Scrollable nav sections */}
-            <nav className="overflow-y-auto px-4 pb-8" style={{ maxHeight: "calc(80dvh - 72px)" }}>
-              {sections.map((section) => (
-                <div key={section.title} className="mb-5">
-                  <p className="mb-1.5 px-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                    {section.title}
-                  </p>
-                  <div className="flex flex-col gap-0.5">
-                    {section.items.map(({ to, label, icon: Icon }) => {
-                      const active = pathname === to;
-                      return (
-                        <Link
-                          key={to}
-                          to={to}
-                          className={
-                            "flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition-colors " +
-                            (active
-                              ? "bg-primary text-primary-foreground"
-                              : "text-foreground hover:bg-warm")
-                          }
-                        >
-                          <Icon className="h-4 w-4 shrink-0" />
-                          {label}
-                        </Link>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
-            </nav>
+            <button
+              type="button"
+              onClick={() => setMenuOpen(false)}
+              className="rounded-lg p-1.5 text-muted-foreground hover:bg-warm"
+              aria-label="Fechar menu"
+            >
+              <X className="h-5 w-5" />
+            </button>
           </div>
-        </>
-      )}
+
+          {/* Scrollable nav sections */}
+          <nav className="overflow-y-auto px-4 pb-8" style={{ maxHeight: "calc(80dvh - 72px)" }}>
+            {sections.map((section) => (
+              <div key={section.title} className="mb-5">
+                <p className="mb-1.5 px-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                  {section.title}
+                </p>
+                <div className="flex flex-col gap-0.5">
+                  {section.items.map(({ to, label, icon: Icon }) => {
+                    const active = pathname === to;
+                    return (
+                      <Link
+                        key={to}
+                        to={to}
+                        className={
+                          "flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition-colors " +
+                          (active
+                            ? "bg-primary text-primary-foreground"
+                            : "text-foreground hover:bg-warm")
+                        }
+                      >
+                        <Icon className="h-4 w-4 shrink-0" />
+                        {label}
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </nav>
+        </div>
+      </div>
     </div>
   );
 }
