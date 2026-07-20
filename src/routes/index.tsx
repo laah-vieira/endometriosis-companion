@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useEffect } from "react";
-import GaugeComponent from "react-gauge-component";
+import { useMemo, useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { useDB, useHydrated } from "@/lib/hooks";
 import { ensureSeed } from "@/lib/seed";
@@ -94,8 +93,18 @@ const GAUGE_COLORS = {
   pointer:  "#5c3a0f", // marrom sunflower-center (≈ foreground do tema)
 };
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type GaugeComponentType = React.ComponentType<any>;
+
 function ControlGauge({ score }: { score: number }) {
-  const hydrated = useHydrated();
+  const [GaugeComp, setGaugeComp] = useState<GaugeComponentType | null>(null);
+
+  // Carrega a biblioteca apenas no cliente — ela é incompatível com SSR
+  useEffect(() => {
+    import("react-gauge-component").then((mod) => {
+      setGaugeComp(() => mod.default as GaugeComponentType);
+    });
+  }, []);
 
   const accentColor =
     score < 34 ? GAUGE_COLORS.bad : score < 67 ? GAUGE_COLORS.moderate : GAUGE_COLORS.good;
@@ -109,9 +118,8 @@ function ControlGauge({ score }: { score: number }) {
 
   return (
     <div className="flex flex-col items-center">
-      {/* GaugeComponent só no cliente — incompatível com SSR */}
-      {hydrated ? (
-        <GaugeComponent
+      {GaugeComp ? (
+        <GaugeComp
           value={score}
           type="semicircle"
           minValue={0}
@@ -141,7 +149,7 @@ function ControlGauge({ score }: { score: number }) {
           }}
           labels={{
             valueLabel: {
-              formatTextValue: (v) => `${Math.round(v)}`,
+              formatTextValue: (v: number) => `${Math.round(v)}`,
               style: {
                 fontSize: "52px",
                 fill: accentColor,
@@ -158,18 +166,16 @@ function ControlGauge({ score }: { score: number }) {
           fadeInAnimation
         />
       ) : (
-        /* Placeholder para SSR — mantém o espaço */
         <div className="flex h-[180px] w-full max-w-[340px] items-end justify-center pb-6">
           <span className="font-display text-5xl font-bold text-muted-foreground/30">—</span>
         </div>
       )}
 
-      {/* Descrição dinâmica baseada na zona do ponteiro */}
       <p
         className="mt-1 text-base font-semibold text-center"
-        style={{ color: hydrated ? accentColor : undefined }}
+        style={{ color: GaugeComp ? accentColor : undefined }}
       >
-        {hydrated ? description : "Calculando..."}
+        {GaugeComp ? description : "\u00a0"}
       </p>
       <p className="mt-0.5 text-xs text-muted-foreground">
         Índice de 0 a 100 · baseado nos últimos 7 dias

@@ -23,7 +23,6 @@ export default defineConfig(async ({ command }) => {
 
   return {
     server: { host: "0.0.0.0", port: 5000, strictPort: true, allowedHosts: true },
-    ssr: { noExternal: ["react-gauge-component"] },
     resolve: {
       alias: { "@": `${process.cwd()}/src` },
       dedupe: [
