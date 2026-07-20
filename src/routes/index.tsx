@@ -8,16 +8,82 @@ import {
   Activity,
   CalendarHeart,
   Stethoscope,
-  NotebookPen,
   ArrowRight,
   Droplets,
   Wind,
   Frown,
+  Lightbulb,
 } from "lucide-react";
 
 export const Route = createFileRoute("/")({
   component: Dashboard,
 });
+
+const DICAS: { categoria: string; texto: string; cor: string }[] = [
+  {
+    categoria: "Alimentação",
+    texto: "Alimentos anti-inflamatórios como cúrcuma, gengibre e vegetais verde-escuros podem ajudar a reduzir as cólicas.",
+    cor: "bg-emerald-50 border-emerald-200 text-emerald-800",
+  },
+  {
+    categoria: "Movimento",
+    texto: "Caminhadas leves de 20 minutos liberam endorfinas e podem aliviar a dor pélvica crônica.",
+    cor: "bg-sky-50 border-sky-200 text-sky-800",
+  },
+  {
+    categoria: "Sono",
+    texto: "Dormir entre 7 e 9 horas regula o cortisol — o que pode diminuir a inflamação e a sensibilidade à dor.",
+    cor: "bg-violet-50 border-violet-200 text-violet-800",
+  },
+  {
+    categoria: "Mente",
+    texto: "Técnicas de respiração profunda ativam o sistema nervoso parassimpático e reduzem a percepção da dor.",
+    cor: "bg-amber-50 border-amber-200 text-amber-800",
+  },
+  {
+    categoria: "Hidratação",
+    texto: "Beber ao menos 2 litros de água por dia ajuda a reduzir o inchaço e a retenção associados ao ciclo.",
+    cor: "bg-cyan-50 border-cyan-200 text-cyan-800",
+  },
+  {
+    categoria: "Consulta",
+    texto: "Registre todos os sintomas — intensidade, horário e gatilhos — para levar mais dados à sua próxima consulta.",
+    cor: "bg-rose-50 border-rose-200 text-rose-800",
+  },
+  {
+    categoria: "Calor",
+    texto: "Compressa quente na região pélvica por 15–20 minutos relaxa a musculatura e alivia espasmos.",
+    cor: "bg-orange-50 border-orange-200 text-orange-800",
+  },
+];
+
+function InsightsDoDia() {
+  const dayIndex = new Date().getDay();
+  const dicas = [
+    DICAS[dayIndex % DICAS.length],
+    DICAS[(dayIndex + 2) % DICAS.length],
+    DICAS[(dayIndex + 4) % DICAS.length],
+  ];
+
+  return (
+    <section className="mt-8">
+      <div className="mb-3 flex items-center gap-2">
+        <Lightbulb className="h-5 w-5 text-primary" />
+        <h2 className="font-display text-xl font-semibold">Insights & dicas do dia</h2>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {dicas.map((dica, i) => (
+          <div key={i} className={"rounded-2xl border p-4 " + dica.cor}>
+            <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide opacity-70">
+              {dica.categoria}
+            </p>
+            <p className="text-sm leading-relaxed">{dica.texto}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
 
 function Dashboard() {
   useEffect(() => {
@@ -155,63 +221,51 @@ function Dashboard() {
         </Card>
       </section>
 
-      <section className="mt-8 grid gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2">
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="font-display text-xl font-semibold">Sintomas recentes</h2>
-            <Link
-              to="/diario"
-              className="text-sm text-primary hover:underline flex items-center gap-1"
-            >
-              Ver diário <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-          <div className="soft-card divide-y divide-border">
-            {hydrated && recent.length === 0 ? (
-              <div className="p-6 text-sm text-muted-foreground">
-                Nenhum sintoma registrado ainda.
-              </div>
-            ) : (
-              recent.map((s) => (
-                <div key={s.id} className="flex items-center gap-4 p-4">
-                  <div className="grid h-11 w-11 place-items-center rounded-full bg-secondary text-secondary-foreground">
-                    <span className="font-display text-lg font-semibold">{s.pain}</span>
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium">
-                      {new Date(s.date + "T00:00").toLocaleDateString("pt-BR", {
-                        weekday: "short",
-                        day: "2-digit",
-                        month: "short",
-                      })}
-                    </p>
-                    <div className="mt-1 flex flex-wrap gap-1.5 text-[11px] text-muted-foreground">
-                      {s.bloating && <Chip icon={<Wind className="h-3 w-3" />}>Inchaço</Chip>}
-                      {s.nausea && <Chip>Náusea</Chip>}
-                      {s.bleeding !== "none" && (
-                        <Chip icon={<Droplets className="h-3 w-3" />}>Sangramento</Chip>
-                      )}
-                      {s.mood <= 2 && <Chip icon={<Frown className="h-3 w-3" />}>Humor baixo</Chip>}
-                    </div>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-        </div>
-
-        <div>
-          <h2 className="mb-3 font-display text-xl font-semibold">Ação rápida</h2>
+      <section className="mt-8">
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="font-display text-xl font-semibold">Sintomas recentes</h2>
           <Link
             to="/diario"
-            className="soft-card flex flex-col items-start gap-2 bg-gradient-to-br from-primary to-primary/80 p-6 text-primary-foreground transition-transform hover:-translate-y-0.5"
+            className="text-sm text-primary hover:underline flex items-center gap-1"
           >
-            <NotebookPen className="h-6 w-6" />
-            <p className="font-display text-lg font-semibold">Registrar sintomas</p>
-            <p className="text-sm opacity-90">Leva menos de 30 segundos.</p>
+            Ver diário <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
+        <div className="soft-card divide-y divide-border">
+          {hydrated && recent.length === 0 ? (
+            <div className="p-6 text-sm text-muted-foreground">
+              Nenhum sintoma registrado ainda.
+            </div>
+          ) : (
+            recent.map((s) => (
+              <div key={s.id} className="flex items-center gap-4 p-4">
+                <div className="grid h-11 w-11 place-items-center rounded-full bg-secondary text-secondary-foreground">
+                  <span className="font-display text-lg font-semibold">{s.pain}</span>
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-medium">
+                    {new Date(s.date + "T00:00").toLocaleDateString("pt-BR", {
+                      weekday: "short",
+                      day: "2-digit",
+                      month: "short",
+                    })}
+                  </p>
+                  <div className="mt-1 flex flex-wrap gap-1.5 text-[11px] text-muted-foreground">
+                    {s.bloating && <Chip icon={<Wind className="h-3 w-3" />}>Inchaço</Chip>}
+                    {s.nausea && <Chip>Náusea</Chip>}
+                    {s.bleeding !== "none" && (
+                      <Chip icon={<Droplets className="h-3 w-3" />}>Sangramento</Chip>
+                    )}
+                    {s.mood <= 2 && <Chip icon={<Frown className="h-3 w-3" />}>Humor baixo</Chip>}
+                  </div>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
       </section>
+
+      <InsightsDoDia />
     </AppShell>
   );
 }
