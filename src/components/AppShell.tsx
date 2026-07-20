@@ -13,10 +13,30 @@ import {
   Stethoscope,
   HeartHandshake,
   Watch,
-  MoreHorizontal,
   X,
 } from "lucide-react";
 import { type ReactNode, useState, useEffect } from "react";
+
+/** Ícone girassol SVG inline — 8 pétalas + disco central */
+function SunflowerIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+      {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
+        <ellipse
+          key={deg}
+          cx="12" cy="5.2"
+          rx="2.1" ry="3.1"
+          transform={`rotate(${deg}, 12, 12)`}
+          opacity="0.9"
+        />
+      ))}
+      {/* disco externo */}
+      <circle cx="12" cy="12" r="4.4" opacity="0.35" />
+      {/* disco interno */}
+      <circle cx="12" cy="12" r="3" opacity="0.85" />
+    </svg>
+  );
+}
 
 type NavItem = { to: string; label: string; icon: typeof LayoutDashboard };
 
@@ -139,7 +159,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </main>
 
       {/* Mobile bottom nav */}
-      <nav className="fixed inset-x-0 bottom-0 z-30 flex justify-around border-t border-border bg-background/95 py-2 backdrop-blur lg:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-30 flex border-t border-border bg-background/95 py-2 backdrop-blur lg:hidden">
         {mobileNav.map(({ to, label, icon: Icon }) => {
           const active = pathname === to;
           return (
@@ -147,7 +167,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               key={to}
               to={to}
               className={
-                "flex flex-col items-center gap-0.5 rounded-lg px-3 py-1.5 text-[10px] " +
+                "flex flex-1 flex-col items-center gap-0.5 rounded-lg py-1.5 text-[10px] " +
                 (active ? "text-primary" : "text-muted-foreground")
               }
             >
@@ -157,16 +177,16 @@ export function AppShell({ children }: { children: ReactNode }) {
           );
         })}
 
-        {/* "Mais" button */}
+        {/* "Mais" button — ícone girassol */}
         <button
           type="button"
           onClick={() => setMenuOpen(true)}
           className={
-            "flex flex-col items-center gap-0.5 rounded-lg px-3 py-1.5 text-[10px] " +
+            "flex flex-1 flex-col items-center gap-0.5 rounded-lg py-1.5 text-[10px] " +
             (menuOpen ? "text-primary" : "text-muted-foreground")
           }
         >
-          <MoreHorizontal className="h-5 w-5" />
+          <SunflowerIcon className="h-5 w-5" />
           Mais
         </button>
       </nav>
