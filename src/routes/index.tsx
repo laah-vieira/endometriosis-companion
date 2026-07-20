@@ -85,24 +85,22 @@ function InsightsDoDia() {
   );
 }
 
-// Cores do tema em hex para uso no react-gauge-component
+// Cores do tema (hex) para o gauge ECharts
 const GAUGE_COLORS = {
-  bad:      "#e05252", // vermelho quente
-  moderate: "#d4900a", // âmbar dourado (alinhado ao primary do tema)
-  good:     "#4a9e6b", // verde-oliva suave
-  pointer:  "#5c3a0f", // marrom sunflower-center (≈ foreground do tema)
+  bad:     "#e05252",
+  moderate:"#d4900a",
+  good:    "#4a9e6b",
+  pointer: "#5c3a0f",
+  track:   "#ede8df",
 };
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type GaugeComponentType = React.ComponentType<any>;
-
 function ControlGauge({ score }: { score: number }) {
-  const [GaugeComp, setGaugeComp] = useState<GaugeComponentType | null>(null);
+  // echarts-for-react usa DOM — carrega apenas no cliente
+  const [ECharts, setECharts] = useState<React.ComponentType<{ option: object; style?: React.CSSProperties; opts?: object }> | null>(null);
 
-  // Carrega a biblioteca apenas no cliente — ela é incompatível com SSR
   useEffect(() => {
-    import("react-gauge-component").then((mod) => {
-      setGaugeComp(() => mod.default as GaugeComponentType);
+    import("echarts-for-react").then((mod) => {
+      setECharts(() => mod.default);
     });
   }, []);
 
@@ -116,66 +114,79 @@ function ControlGauge({ score }: { score: number }) {
         ? "Em observação — progresso em andamento"
         : "Bom controle — continue assim!";
 
+  const option = {
+    series: [
+      {
+        type: "gauge",
+        startAngle: 180,
+        endAngle: 0,
+        min: 0,
+        max: 100,
+        radius: "95%",
+        center: ["50%", "75%"],
+        // Arco de fundo (track)
+        progress: { show: false },
+        axisLine: {
+          roundCap: false,
+          lineStyle: {
+            width: 28,
+            color: [
+              [0.33, GAUGE_COLORS.bad],
+              [0.66, GAUGE_COLORS.moderate],
+              [1,    GAUGE_COLORS.good],
+            ],
+            shadowBlur: 8,
+            shadowColor: "rgba(0,0,0,0.12)",
+          },
+        },
+        // Ponteiro
+        pointer: {
+          icon: "path://M2090.36389,615.30999 L2090.36389,615.30999 C2091.48372,615.30999 2092.40383,616.24735 2092.38436,617.3671 L2089.6506,1664.48009 L2094.37383,1664.48009 L2091.64107,617.3671 C2091.62159,616.24735 2092.54171,615.30999 2093.66154,615.30999 L2093.66154,615.30999 C2096.2595,615.30999 2097.57382,618.11787 2095.94583,620.10004 L2078.2887,641.09296 C2077.2312,642.3435 2077.23175,644.10999 2078.29006,645.35928 L2095.94583,666.3524 C2097.57382,668.33457 2096.2595,671.14245 2093.66154,671.14245 L2090.36389,671.14245 L2093.66154,671.14245 C2096.2595,671.14245 2097.57382,673.95033 2095.94583,675.9325 L2078.2887,696.92542 C2077.2312,698.17596 2077.23175,699.94245 2078.29006,701.19174 L2095.94583,722.18466 C2097.57382,724.16683 2096.2595,726.97471 2093.66154,726.97471 L2090.36389,726.97471 L2090.36389,726.97471",
+          length: "70%",
+          width: 8,
+          offsetCenter: [0, 0],
+          itemStyle: {
+            color: GAUGE_COLORS.pointer,
+            shadowBlur: 4,
+            shadowColor: "rgba(0,0,0,0.25)",
+          },
+        },
+        // Sem ticks nem labels nos eixos
+        axisTick:  { show: false },
+        splitLine: { show: false },
+        axisLabel: { show: false },
+        // Valor central
+        detail: {
+          show: true,
+          valueAnimation: true,
+          offsetCenter: [0, "-18%"],
+          fontSize: 44,
+          fontWeight: "bold",
+          fontFamily: "Fraunces, Georgia, serif",
+          color: accentColor,
+          formatter: (v: number) => `${Math.round(v)}`,
+        },
+        data: [{ value: score }],
+      },
+    ],
+  };
+
   return (
     <div className="flex flex-col items-center">
-      {GaugeComp ? (
-        <GaugeComp
-          value={score}
-          type="semicircle"
-          minValue={0}
-          maxValue={100}
-          marginInPercent={{ top: 0.06, bottom: 0.0, left: 0.07, right: 0.07 }}
-          arc={{
-            gradient: true,
-            width: 0.22,
-            padding: 0.003,
-            cornerRadius: 4,
-            subArcs: [
-              { limit: 33,  color: GAUGE_COLORS.bad,      showTick: false },
-              { limit: 66,  color: GAUGE_COLORS.moderate, showTick: false },
-              { limit: 100, color: GAUGE_COLORS.good,     showTick: false },
-            ],
-            effects: {
-              innerShadow: true,
-              dropShadow: { dx: 0, dy: 2, blur: 6, color: "rgba(0,0,0,0.18)", opacity: 0.18 },
-            },
-          }}
-          pointer={{
-            type: "needle",
-            color: GAUGE_COLORS.pointer,
-            length: 0.72,
-            width: 18,
-            elastic: true,
-          }}
-          labels={{
-            valueLabel: {
-              formatTextValue: (v: number) => `${Math.round(v)}`,
-              style: {
-                fontSize: "52px",
-                fill: accentColor,
-                fontFamily: "Fraunces, Georgia, serif",
-                fontWeight: "700",
-                textShadow: "none",
-                filter: "none",
-              },
-              maxDecimalDigits: 0,
-            },
-            tickLabels: { hideMinMax: true, ticks: [] },
-          }}
-          style={{ width: "100%", maxWidth: 340 }}
-          fadeInAnimation
+      {ECharts ? (
+        <ECharts
+          option={option}
+          style={{ width: "100%", maxWidth: 380, height: 220 }}
+          opts={{ renderer: "svg" }}
         />
       ) : (
-        <div className="flex h-[180px] w-full max-w-[340px] items-end justify-center pb-6">
-          <span className="font-display text-5xl font-bold text-muted-foreground/30">—</span>
+        <div className="flex h-[220px] w-full max-w-[380px] items-center justify-center">
+          <span className="font-display text-5xl font-bold text-muted-foreground/20">—</span>
         </div>
       )}
 
-      <p
-        className="mt-1 text-base font-semibold text-center"
-        style={{ color: GaugeComp ? accentColor : undefined }}
-      >
-        {GaugeComp ? description : "\u00a0"}
+      <p className="mt-1 text-base font-semibold text-center" style={{ color: ECharts ? accentColor : undefined }}>
+        {ECharts ? description : "\u00a0"}
       </p>
       <p className="mt-0.5 text-xs text-muted-foreground">
         Índice de 0 a 100 · baseado nos últimos 7 dias
@@ -345,7 +356,7 @@ function Dashboard() {
           title="Últimos 7 dias"
           icon={<CalendarHeart className="h-4 w-4" />}
         >
-          <MiniBars data={last7DaysPain(db.symptoms)} />
+          <MiniBars data={hydrated ? last7DaysPain(db.symptoms) : Array(7).fill({ label: "", value: 0 })} />
         </Card>
       </section>
 
@@ -371,7 +382,7 @@ function Dashboard() {
           </Link>
         </div>
         <div className="soft-card divide-y divide-border">
-          {hydrated && recent.length === 0 ? (
+          {!hydrated ? null : recent.length === 0 ? (
             <div className="p-6 text-sm text-muted-foreground">
               Nenhum sintoma registrado ainda.
             </div>
