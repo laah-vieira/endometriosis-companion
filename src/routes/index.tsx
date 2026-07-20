@@ -85,12 +85,13 @@ function InsightsDoDia() {
   );
 }
 
-// Paleta full-yellow por grau — do âmbar escuro (baixo) ao amarelo vivo (bom)
+// Paleta full-yellow — 4 tonalidades do mais escuro (crítico) ao mais vivo (bom)
 const GAUGE_COLORS = {
-  bad:      "#92400e", // âmbar escuro / queimado
-  moderate: "#c97c08", // âmbar médio
-  good:     "#f5c518", // amarelo sunflower vivo
-  pointer:  "#3d1f00", // marrom profundo
+  z1:      "#6b2100", // 0–39  · âmbar queimado profundo  (Alto impacto)
+  z2:      "#b45309", // 40–59 · âmbar escuro             (Controle insuficiente)
+  z3:      "#d97706", // 60–79 · âmbar médio              (Atenção)
+  z4:      "#f5c518", // 80–100· amarelo sunflower vivo   (Bem controlada)
+  pointer: "#3d1f00", // marrom profundo
 };
 
 function ControlGauge({ score }: { score: number }) {
@@ -103,15 +104,18 @@ function ControlGauge({ score }: { score: number }) {
     });
   }, []);
 
+  // 4 zonas: 0–39 / 40–59 / 60–79 / 80–100
   const accentColor =
-    score < 34 ? GAUGE_COLORS.bad : score < 67 ? GAUGE_COLORS.moderate : GAUGE_COLORS.good;
+    score >= 80 ? GAUGE_COLORS.z4
+    : score >= 60 ? GAUGE_COLORS.z3
+    : score >= 40 ? GAUGE_COLORS.z2
+    : GAUGE_COLORS.z1;
 
   const description =
-    score < 34
-      ? "Sintomas frequentes — atenção redobrada"
-      : score < 67
-        ? "Em observação — progresso em andamento"
-        : "Bom controle — continue assim!";
+    score >= 80 ? "Bem controlada — continue assim!"
+    : score >= 60 ? "Atenção — mantenha o monitoramento"
+    : score >= 40 ? "Controle insuficiente — requer atenção"
+    : "Alto impacto — busque apoio profissional";
 
   const option = {
     backgroundColor: "transparent",
@@ -125,15 +129,16 @@ function ControlGauge({ score }: { score: number }) {
         radius: "88%",
         center: ["50%", "76%"],
 
-        // — Arco principal com gradiente amarelo e glow —
+        // — Arco principal: 4 tonalidades amarelas com glow —
         axisLine: {
           roundCap: true,
           lineStyle: {
             width: 36,
             color: [
-              [0.33, GAUGE_COLORS.bad],
-              [0.66, GAUGE_COLORS.moderate],
-              [1,    GAUGE_COLORS.good],
+              [0.39, GAUGE_COLORS.z1], // 0–39  Alto impacto
+              [0.59, GAUGE_COLORS.z2], // 40–59 Controle insuficiente
+              [0.79, GAUGE_COLORS.z3], // 60–79 Atenção
+              [1,    GAUGE_COLORS.z4], // 80–100 Bem controlada
             ],
             shadowBlur: 20,
             shadowColor: "rgba(200,130,0,0.45)",
@@ -197,11 +202,11 @@ function ControlGauge({ score }: { score: number }) {
           },
         },
 
-        // — Valor numérico centralizado —
+        // — Valor numérico posicionado acima do pivo do ponteiro —
         detail: {
           show: true,
           valueAnimation: true,
-          offsetCenter: [0, "-22%"],
+          offsetCenter: [0, "-58%"],
           fontSize: 46,
           fontWeight: "bold",
           fontFamily: "Fraunces, Georgia, serif",
