@@ -85,13 +85,12 @@ function InsightsDoDia() {
   );
 }
 
-// Cores do tema (hex) para o gauge ECharts
+// Paleta full-yellow por grau — do âmbar escuro (baixo) ao amarelo vivo (bom)
 const GAUGE_COLORS = {
-  bad:     "#e05252",
-  moderate:"#d4900a",
-  good:    "#4a9e6b",
-  pointer: "#5c3a0f",
-  track:   "#ede8df",
+  bad:      "#92400e", // âmbar escuro / queimado
+  moderate: "#c97c08", // âmbar médio
+  good:     "#f5c518", // amarelo sunflower vivo
+  pointer:  "#3d1f00", // marrom profundo
 };
 
 function ControlGauge({ score }: { score: number }) {
@@ -115,6 +114,7 @@ function ControlGauge({ score }: { score: number }) {
         : "Bom controle — continue assim!";
 
   const option = {
+    backgroundColor: "transparent",
     series: [
       {
         type: "gauge",
@@ -122,50 +122,95 @@ function ControlGauge({ score }: { score: number }) {
         endAngle: 0,
         min: 0,
         max: 100,
-        radius: "95%",
-        center: ["50%", "75%"],
-        // Arco de fundo (track)
-        progress: { show: false },
+        radius: "88%",
+        center: ["50%", "76%"],
+
+        // — Arco principal com gradiente amarelo e glow —
         axisLine: {
-          roundCap: false,
+          roundCap: true,
           lineStyle: {
-            width: 28,
+            width: 36,
             color: [
               [0.33, GAUGE_COLORS.bad],
               [0.66, GAUGE_COLORS.moderate],
               [1,    GAUGE_COLORS.good],
             ],
-            shadowBlur: 8,
-            shadowColor: "rgba(0,0,0,0.12)",
+            shadowBlur: 20,
+            shadowColor: "rgba(200,130,0,0.45)",
+            shadowOffsetX: 0,
+            shadowOffsetY: 6,
           },
         },
-        // Ponteiro
+
+        // — Ticks finos entre zonas (detalhe) —
+        axisTick: {
+          show: true,
+          distance: -40,
+          length: 10,
+          splitNumber: 5,
+          lineStyle: { color: "rgba(255,245,200,0.50)", width: 1.5 },
+        },
+
+        // — Divisores maiores a cada 10 pontos —
+        splitLine: {
+          show: true,
+          distance: -44,
+          length: 20,
+          lineStyle: {
+            color: "rgba(255,245,200,0.75)",
+            width: 3,
+            shadowBlur: 6,
+            shadowColor: "rgba(255,200,0,0.4)",
+          },
+        },
+
+        axisLabel: { show: false },
+
+        // — Ponteiro largo sem ponta customizada —
         pointer: {
-          icon: "path://M2090.36389,615.30999 L2090.36389,615.30999 C2091.48372,615.30999 2092.40383,616.24735 2092.38436,617.3671 L2089.6506,1664.48009 L2094.37383,1664.48009 L2091.64107,617.3671 C2091.62159,616.24735 2092.54171,615.30999 2093.66154,615.30999 L2093.66154,615.30999 C2096.2595,615.30999 2097.57382,618.11787 2095.94583,620.10004 L2078.2887,641.09296 C2077.2312,642.3435 2077.23175,644.10999 2078.29006,645.35928 L2095.94583,666.3524 C2097.57382,668.33457 2096.2595,671.14245 2093.66154,671.14245 L2090.36389,671.14245 L2093.66154,671.14245 C2096.2595,671.14245 2097.57382,673.95033 2095.94583,675.9325 L2078.2887,696.92542 C2077.2312,698.17596 2077.23175,699.94245 2078.29006,701.19174 L2095.94583,722.18466 C2097.57382,724.16683 2096.2595,726.97471 2093.66154,726.97471 L2090.36389,726.97471 L2090.36389,726.97471",
-          length: "70%",
-          width: 8,
+          length: "65%",
+          width: 24,
           offsetCenter: [0, 0],
           itemStyle: {
             color: GAUGE_COLORS.pointer,
-            shadowBlur: 4,
-            shadowColor: "rgba(0,0,0,0.25)",
+            shadowBlur: 12,
+            shadowColor: "rgba(0,0,0,0.45)",
+            shadowOffsetX: 0,
+            shadowOffsetY: 3,
           },
         },
-        // Sem ticks nem labels nos eixos
-        axisTick:  { show: false },
-        splitLine: { show: false },
-        axisLabel: { show: false },
-        // Valor central
+
+        // — Âncora central com anel dourado —
+        anchor: {
+          show: true,
+          showAbove: true,
+          size: 22,
+          icon: "circle",
+          offsetCenter: [0, 0],
+          keepAspect: false,
+          itemStyle: {
+            color: GAUGE_COLORS.pointer,
+            shadowBlur: 10,
+            shadowColor: "rgba(0,0,0,0.4)",
+            borderColor: "#f5c518",
+            borderWidth: 3,
+          },
+        },
+
+        // — Valor numérico centralizado —
         detail: {
           show: true,
           valueAnimation: true,
-          offsetCenter: [0, "-18%"],
-          fontSize: 44,
+          offsetCenter: [0, "-22%"],
+          fontSize: 46,
           fontWeight: "bold",
           fontFamily: "Fraunces, Georgia, serif",
           color: accentColor,
+          shadowBlur: 8,
+          shadowColor: "rgba(180,100,0,0.3)",
           formatter: (v: number) => `${Math.round(v)}`,
         },
+
         data: [{ value: score }],
       },
     ],
@@ -176,8 +221,8 @@ function ControlGauge({ score }: { score: number }) {
       {ECharts ? (
         <ECharts
           option={option}
-          style={{ width: "100%", maxWidth: 380, height: 220 }}
-          opts={{ renderer: "svg" }}
+          style={{ width: "100%", maxWidth: 420, height: 240 }}
+          opts={{ renderer: "canvas" }}
         />
       ) : (
         <div className="flex h-[220px] w-full max-w-[380px] items-center justify-center">
