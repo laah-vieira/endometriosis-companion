@@ -36,7 +36,6 @@ const sections: { title: string; items: NavItem[] }[] = [
     title: "Insights",
     items: [
       { to: "/relatorio", label: "Relatório", icon: FileText },
-      { to: "/resumo", label: "Resumo IA", icon: Sparkles },
       { to: "/alertas", label: "Alertas", icon: Bell },
       { to: "/biblioteca", label: "Biblioteca", icon: BookOpen },
     ],
