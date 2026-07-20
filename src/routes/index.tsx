@@ -127,7 +127,7 @@ function ControlGauge({ score }: { score: number }) {
         min: 0,
         max: 100,
         radius: "88%",
-        center: ["50%", "76%"],
+        center: ["50%", "60%"],
 
         // — Arco principal: 4 tonalidades amarelas com glow —
         axisLine: {
@@ -202,11 +202,11 @@ function ControlGauge({ score }: { score: number }) {
           },
         },
 
-        // — Valor numérico posicionado acima do pivo do ponteiro —
+        // — Valor numérico abaixo do pivô do ponteiro —
         detail: {
           show: true,
           valueAnimation: true,
-          offsetCenter: [0, "-58%"],
+          offsetCenter: [0, "38%"],
           fontSize: 46,
           fontWeight: "bold",
           fontFamily: "Fraunces, Georgia, serif",
@@ -226,21 +226,46 @@ function ControlGauge({ score }: { score: number }) {
       {ECharts ? (
         <ECharts
           option={option}
-          style={{ width: "100%", maxWidth: 420, height: 240 }}
+          style={{ width: "100%", maxWidth: 420, height: 260 }}
           opts={{ renderer: "canvas" }}
         />
       ) : (
-        <div className="flex h-[220px] w-full max-w-[380px] items-center justify-center">
+        <div className="flex h-[260px] w-full max-w-[420px] items-center justify-center">
           <span className="font-display text-5xl font-bold text-muted-foreground/20">—</span>
         </div>
       )}
 
+      {/* Status descritivo */}
       <p className="mt-1 text-base font-semibold text-center" style={{ color: ECharts ? accentColor : undefined }}>
         {ECharts ? description : "\u00a0"}
       </p>
-      <p className="mt-0.5 text-xs text-muted-foreground">
-        Índice de 0 a 100 · baseado nos últimos 7 dias
-      </p>
+
+      {/* Legenda das zonas */}
+      <div className="mt-4 w-full max-w-sm">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-1.5">
+          {[
+            { color: GAUGE_COLORS.z4, range: "80–100", label: "Bem controlada" },
+            { color: GAUGE_COLORS.z3, range: "60–79",  label: "Atenção" },
+            { color: GAUGE_COLORS.z2, range: "40–59",  label: "Controle insuficiente" },
+            { color: GAUGE_COLORS.z1, range: "0–39",   label: "Alto impacto" },
+          ].map(({ color, range, label }) => (
+            <div key={range} className="flex items-center gap-2">
+              <span
+                className="inline-block h-2.5 w-2.5 flex-shrink-0 rounded-full"
+                style={{
+                  backgroundColor: color,
+                  boxShadow: `0 0 6px 1px ${color}99`,
+                }}
+              />
+              <span className="text-xs text-muted-foreground">
+                <span className="font-medium" style={{ color }}>{range}</span>
+                {" · "}
+                {label}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
