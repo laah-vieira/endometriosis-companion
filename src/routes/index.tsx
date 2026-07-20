@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useEffect } from "react";
-import { PieChart, Pie, Cell } from "recharts";
+import GaugeComponent from "react-gauge-component";
 import { AppShell } from "@/components/AppShell";
 import { useDB, useHydrated } from "@/lib/hooks";
 import { ensureSeed } from "@/lib/seed";
@@ -86,114 +86,94 @@ function InsightsDoDia() {
   );
 }
 
-function ControlGauge({
-  score,
-  painPct,
-  sleepPct,
-  moodPct,
-}: {
-  score: number;
-  painPct: number;
-  sleepPct: number;
-  moodPct: number;
-}) {
+// Cores do tema em hex para uso no react-gauge-component
+const GAUGE_COLORS = {
+  bad:      "#e05252", // vermelho quente
+  moderate: "#d4900a", // âmbar dourado (alinhado ao primary do tema)
+  good:     "#4a9e6b", // verde-oliva suave
+  pointer:  "#5c3a0f", // marrom sunflower-center (≈ foreground do tema)
+};
+
+function ControlGauge({ score }: { score: number }) {
+  const hydrated = useHydrated();
+
   const accentColor =
-    score < 34 ? "#f87171" : score < 67 ? "#f59e0b" : "#34d399";
-  const label =
-    score < 34 ? "Baixo" : score < 67 ? "Moderado" : "Bom";
+    score < 34 ? GAUGE_COLORS.bad : score < 67 ? GAUGE_COLORS.moderate : GAUGE_COLORS.good;
 
-  // Background zones: vermelho / amarelo / verde
-  const bgData = [
-    { value: 33, fill: "#fca5a5" },
-    { value: 34, fill: "#fde68a" },
-    { value: 33, fill: "#6ee7b7" },
-  ];
-
-  // Arco de preenchimento proporcional ao score
-  const fgData = [
-    { value: score },
-    { value: 100 - score },
-  ];
-
-  const factors = [
-    { label: "Dor", pct: painPct, color: "#f87171" },
-    { label: "Sono", pct: sleepPct, color: "#818cf8" },
-    { label: "Humor", pct: moodPct, color: "#fb923c" },
-  ];
+  const description =
+    score < 34
+      ? "Sintomas frequentes — atenção redobrada"
+      : score < 67
+        ? "Em observação — progresso em andamento"
+        : "Bom controle — continue assim!";
 
   return (
-    <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-center sm:gap-10">
-      {/* Gauge */}
-      <div className="relative shrink-0" style={{ width: 220, height: 128 }}>
-        <PieChart width={220} height={128}>
-          {/* Zonas de fundo */}
-          <Pie
-            data={bgData}
-            cx={110}
-            cy={108}
-            startAngle={180}
-            endAngle={0}
-            innerRadius={58}
-            outerRadius={84}
-            dataKey="value"
-            stroke="#fff"
-            strokeWidth={2}
-            isAnimationActive={false}
-          >
-            {bgData.map((entry, i) => (
-              <Cell key={i} fill={entry.fill} />
-            ))}
-          </Pie>
-          {/* Arco do score */}
-          <Pie
-            data={fgData}
-            cx={110}
-            cy={108}
-            startAngle={180}
-            endAngle={0}
-            innerRadius={64}
-            outerRadius={78}
-            dataKey="value"
-            strokeWidth={0}
-            isAnimationActive={false}
-          >
-            <Cell fill={accentColor} />
-            <Cell fill="transparent" stroke="none" strokeWidth={0} />
-          </Pie>
-        </PieChart>
-
-        {/* Score centralizado no meio da base do arco */}
-        <div
-          className="absolute inset-x-0 flex flex-col items-center"
-          style={{ bottom: 2 }}
-        >
-          <p
-            className="font-display text-4xl font-bold leading-none"
-            style={{ color: accentColor }}
-          >
-            {score}
-          </p>
-          <p className="mt-0.5 text-xs text-muted-foreground">de 100 · {label}</p>
+    <div className="flex flex-col items-center">
+      {/* GaugeComponent só no cliente — incompatível com SSR */}
+      {hydrated ? (
+        <GaugeComponent
+          value={score}
+          type="semicircle"
+          minValue={0}
+          maxValue={100}
+          marginInPercent={{ top: 0.06, bottom: 0.0, left: 0.07, right: 0.07 }}
+          arc={{
+            gradient: true,
+            width: 0.22,
+            padding: 0.003,
+            cornerRadius: 4,
+            subArcs: [
+              { limit: 33,  color: GAUGE_COLORS.bad,      showTick: false },
+              { limit: 66,  color: GAUGE_COLORS.moderate, showTick: false },
+              { limit: 100, color: GAUGE_COLORS.good,     showTick: false },
+            ],
+            effects: {
+              innerShadow: true,
+              dropShadow: { dx: 0, dy: 2, blur: 6, color: "rgba(0,0,0,0.18)", opacity: 0.18 },
+            },
+          }}
+          pointer={{
+            type: "needle",
+            color: GAUGE_COLORS.pointer,
+            length: 0.72,
+            width: 18,
+            elastic: true,
+          }}
+          labels={{
+            valueLabel: {
+              formatTextValue: (v) => `${Math.round(v)}`,
+              style: {
+                fontSize: "52px",
+                fill: accentColor,
+                fontFamily: "Fraunces, Georgia, serif",
+                fontWeight: "700",
+                textShadow: "none",
+                filter: "none",
+              },
+              maxDecimalDigits: 0,
+            },
+            tickLabels: { hideMinMax: true, ticks: [] },
+          }}
+          style={{ width: "100%", maxWidth: 340 }}
+          fadeInAnimation
+        />
+      ) : (
+        /* Placeholder para SSR — mantém o espaço */
+        <div className="flex h-[180px] w-full max-w-[340px] items-end justify-center pb-6">
+          <span className="font-display text-5xl font-bold text-muted-foreground/30">—</span>
         </div>
-      </div>
+      )}
 
-      {/* Fatores */}
-      <div className="w-full flex-1 space-y-4">
-        {factors.map((f) => (
-          <div key={f.label}>
-            <div className="mb-1.5 flex items-center justify-between text-xs">
-              <span className="text-muted-foreground font-medium">{f.label}</span>
-              <span className="font-semibold tabular-nums">{f.pct}%</span>
-            </div>
-            <div className="h-2 overflow-hidden rounded-full bg-border">
-              <div
-                className="h-full rounded-full transition-all duration-700"
-                style={{ width: `${f.pct}%`, backgroundColor: f.color }}
-              />
-            </div>
-          </div>
-        ))}
-      </div>
+      {/* Descrição dinâmica baseada na zona do ponteiro */}
+      <p
+        className="mt-1 text-base font-semibold text-center"
+        style={{ color: hydrated ? accentColor : undefined }}
+      >
+        {hydrated ? description : "Calculando..."}
+      </p>
+      <p className="mt-0.5 text-xs text-muted-foreground">
+        Índice de 0 a 100 · baseado nos últimos 7 dias
+      </p>
     </div>
   );
 }
@@ -369,12 +349,7 @@ function Dashboard() {
           Índice de Controle da Endometriose
         </h2>
         <div className="soft-card p-5 sm:p-6">
-          <ControlGauge
-            score={controlScore.score}
-            painPct={controlScore.painPct}
-            sleepPct={controlScore.sleepPct}
-            moodPct={controlScore.moodPct}
-          />
+          <ControlGauge score={controlScore.score} />
         </div>
       </section>
 
