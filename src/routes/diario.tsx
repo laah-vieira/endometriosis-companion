@@ -398,7 +398,7 @@ function SleepTab() {
         </div>
 
         <Field label={`Qualidade do sono: ${qualityLabel(quality)}`} className="mt-5">
-          <div className="flex justify-between gap-1">
+          <div className="flex justify-between gap-2">
             {["😴", "😪", "😐", "🙂", "🌟"].map((f, i) => {
               const v = (i + 1) as SleepEntry["quality"];
               const active = quality === v;
@@ -408,7 +408,7 @@ function SleepTab() {
                   type="button"
                   onClick={() => setQuality(v)}
                   className={
-                    "flex-1 rounded-xl border py-2 text-xl transition-transform " +
+                    "flex-1 rounded-xl border py-1 text-lg transition-transform " +
                     (active
                       ? "scale-110 border-primary bg-primary/10"
                       : "border-border bg-background hover:bg-warm")

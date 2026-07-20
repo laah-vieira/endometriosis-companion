@@ -15,6 +15,38 @@ export const Route = createFileRoute("/calendario")({
   component: CalendarioPage,
 });
 
+function SunflowerDot({ petalColor, title }: { petalColor: string; title: string }) {
+  return (
+    <svg viewBox="0 0 12 12" width="9" height="9" aria-label={title}>
+      {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => (
+        <ellipse
+          key={a}
+          cx="6"
+          cy="2.3"
+          rx="1.1"
+          ry="1.8"
+          fill={petalColor}
+          transform={`rotate(${a} 6 6)`}
+        />
+      ))}
+      <circle cx="6" cy="6" r="2.1" fill="#3d1a00" />
+    </svg>
+  );
+}
+
+function Legend({ swatch, label, round, petalColor }: { swatch?: string; label: string; round?: boolean; petalColor?: string }) {
+  return (
+    <div className="flex items-center gap-1.5">
+      {petalColor ? (
+        <SunflowerDot petalColor={petalColor} title={label} />
+      ) : (
+        <span className={(round ? "h-2 w-2 rounded-full " : "h-3 w-3 rounded ") + swatch} />
+      )}
+      {label}
+    </div>
+  );
+}
+
 function CalendarioPage() {
   const hydrated = useHydrated();
   const db = useDB();
@@ -117,9 +149,9 @@ function CalendarioPage() {
               >
                 <span className={"font-medium " + (isToday ? "text-primary" : "")}>{d.day}</span>
                 <div className="absolute bottom-1 left-1 right-1 flex flex-wrap gap-0.5">
-                  {isSymp && <Dot className="bg-plum" title="Sintomas" />}
-                  {isMed && <Dot className="bg-emerald-500" title="Medicação" />}
-                  {isAppt && <Dot className="bg-amber-500" title="Consulta" />}
+                  {isSymp && <SunflowerDot petalColor="#7c5035" title="Sintomas" />}
+                  {isMed && <SunflowerDot petalColor="#10b981" title="Medicação" />}
+                  {isAppt && <SunflowerDot petalColor="#f59e0b" title="Consulta" />}
                 </div>
               </div>
             );
@@ -129,25 +161,12 @@ function CalendarioPage() {
         <div className="mt-6 flex flex-wrap gap-4 text-xs text-muted-foreground">
           <Legend swatch="bg-primary/40 border border-primary" label="Menstruação" />
           <Legend swatch="bg-secondary/60 border border-secondary" label="Ovulação estimada" />
-          <Legend swatch="bg-plum" label="Sintomas" round />
-          <Legend swatch="bg-emerald-500" label="Medicação" round />
-          <Legend swatch="bg-amber-500" label="Consulta" round />
+          <Legend petalColor="#7c5035" label="Sintomas" />
+          <Legend petalColor="#10b981" label="Medicação" />
+          <Legend petalColor="#f59e0b" label="Consulta" />
         </div>
       </div>
     </AppShell>
-  );
-}
-
-function Dot({ className, title }: { className: string; title: string }) {
-  return <span title={title} className={"h-1.5 w-1.5 rounded-full " + className} />;
-}
-
-function Legend({ swatch, label, round }: { swatch: string; label: string; round?: boolean }) {
-  return (
-    <div className="flex items-center gap-1.5">
-      <span className={(round ? "h-2 w-2 rounded-full " : "h-3 w-3 rounded ") + swatch} />
-      {label}
-    </div>
   );
 }
 
