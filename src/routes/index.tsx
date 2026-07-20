@@ -127,7 +127,7 @@ function ControlGauge({ score }: { score: number }) {
         min: 0,
         max: 100,
         radius: "88%",
-        center: ["50%", "60%"],
+        center: ["50%", "54%"],
 
         // — Arco principal: 4 tonalidades amarelas com glow —
         axisLine: {
@@ -206,7 +206,7 @@ function ControlGauge({ score }: { score: number }) {
         detail: {
           show: true,
           valueAnimation: true,
-          offsetCenter: [0, "52%"],
+          offsetCenter: [0, "68%"],
           fontSize: 46,
           fontWeight: "bold",
           fontFamily: "Fraunces, Georgia, serif",
@@ -241,30 +241,25 @@ function ControlGauge({ score }: { score: number }) {
       </p>
 
       {/* Legenda das zonas */}
-      <div className="mt-4 w-full max-w-sm">
-        <div className="grid grid-cols-2 gap-x-6 gap-y-1.5">
-          {[
-            { color: GAUGE_COLORS.z4, range: "80–100", label: "Bem controlada" },
-            { color: GAUGE_COLORS.z3, range: "60–79",  label: "Atenção" },
-            { color: GAUGE_COLORS.z2, range: "40–59",  label: "Controle insuficiente" },
-            { color: GAUGE_COLORS.z1, range: "0–39",   label: "Alto impacto" },
-          ].map(({ color, range, label }) => (
-            <div key={range} className="flex items-center gap-2 whitespace-nowrap">
-              <span
-                className="inline-block h-2.5 w-2.5 flex-shrink-0 rounded-full"
-                style={{
-                  backgroundColor: color,
-                  boxShadow: `0 0 6px 1px ${color}99`,
-                }}
-              />
-              <span className="text-xs text-muted-foreground whitespace-nowrap">
-                <span className="font-medium" style={{ color }}>{range}</span>
-                {" · "}
-                {label}
-              </span>
-            </div>
-          ))}
-        </div>
+      <div className="mt-4 flex flex-wrap justify-center gap-x-6 gap-y-1.5">
+        {[
+          { color: GAUGE_COLORS.z4, range: "80–100", label: "Bem controlada" },
+          { color: GAUGE_COLORS.z3, range: "60–79",  label: "Atenção" },
+          { color: GAUGE_COLORS.z2, range: "40–59",  label: "Controle insuficiente" },
+          { color: GAUGE_COLORS.z1, range: "0–39",   label: "Alto impacto" },
+        ].map(({ color, range, label }) => (
+          <div key={range} className="flex items-center gap-1.5 whitespace-nowrap">
+            <span
+              className="inline-block h-2.5 w-2.5 flex-shrink-0 rounded-full"
+              style={{ backgroundColor: color, boxShadow: `0 0 6px 1px ${color}99` }}
+            />
+            <span className="text-xs text-muted-foreground">
+              <span className="font-medium" style={{ color }}>{range}</span>
+              {" · "}
+              {label}
+            </span>
+          </div>
+        ))}
       </div>
     </div>
   );
