@@ -8,16 +8,188 @@ import {
   Activity,
   CalendarHeart,
   Stethoscope,
-  NotebookPen,
   ArrowRight,
   Droplets,
   Wind,
   Frown,
+  Lightbulb,
 } from "lucide-react";
 
 export const Route = createFileRoute("/")({
   component: Dashboard,
 });
+
+const DICAS: { categoria: string; texto: string; cor: string }[] = [
+  {
+    categoria: "Alimentação",
+    texto: "Alimentos anti-inflamatórios como cúrcuma, gengibre e vegetais verde-escuros podem ajudar a reduzir as cólicas.",
+    cor: "bg-emerald-50 border-emerald-200 text-emerald-800",
+  },
+  {
+    categoria: "Movimento",
+    texto: "Caminhadas leves de 20 minutos liberam endorfinas e podem aliviar a dor pélvica crônica.",
+    cor: "bg-sky-50 border-sky-200 text-sky-800",
+  },
+  {
+    categoria: "Sono",
+    texto: "Dormir entre 7 e 9 horas regula o cortisol — o que pode diminuir a inflamação e a sensibilidade à dor.",
+    cor: "bg-violet-50 border-violet-200 text-violet-800",
+  },
+  {
+    categoria: "Mente",
+    texto: "Técnicas de respiração profunda ativam o sistema nervoso parassimpático e reduzem a percepção da dor.",
+    cor: "bg-amber-50 border-amber-200 text-amber-800",
+  },
+  {
+    categoria: "Hidratação",
+    texto: "Beber ao menos 2 litros de água por dia ajuda a reduzir o inchaço e a retenção associados ao ciclo.",
+    cor: "bg-cyan-50 border-cyan-200 text-cyan-800",
+  },
+  {
+    categoria: "Consulta",
+    texto: "Registre todos os sintomas — intensidade, horário e gatilhos — para levar mais dados à sua próxima consulta.",
+    cor: "bg-rose-50 border-rose-200 text-rose-800",
+  },
+  {
+    categoria: "Calor",
+    texto: "Compressa quente na região pélvica por 15–20 minutos relaxa a musculatura e alivia espasmos.",
+    cor: "bg-orange-50 border-orange-200 text-orange-800",
+  },
+];
+
+function InsightsDoDia() {
+  const dayIndex = new Date().getDay();
+  const dicas = [
+    DICAS[dayIndex % DICAS.length],
+    DICAS[(dayIndex + 2) % DICAS.length],
+    DICAS[(dayIndex + 4) % DICAS.length],
+  ];
+
+  return (
+    <section className="mt-8">
+      <div className="mb-3 flex items-center gap-2">
+        <Lightbulb className="h-5 w-5 text-primary" />
+        <h2 className="font-display text-xl font-semibold">Insights & dicas do dia</h2>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {dicas.map((dica, i) => (
+          <div key={i} className={"rounded-2xl border p-4 " + dica.cor}>
+            <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide opacity-70">
+              {dica.categoria}
+            </p>
+            <p className="text-sm leading-relaxed">{dica.texto}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function ControlGauge({
+  score,
+  painPct,
+  sleepPct,
+  moodPct,
+}: {
+  score: number;
+  painPct: number;
+  sleepPct: number;
+  moodPct: number;
+}) {
+  const cx = 100, cy = 100, r = 80;
+
+  const pt = (deg: number): [number, number] => {
+    const rad = (deg * Math.PI) / 180;
+    return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
+  };
+
+  // sweep=0 → counterclockwise on screen → arc passes through TOP
+  const arc = ([x1, y1]: [number, number], [x2, y2]: [number, number]) =>
+    `M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r} ${r} 0 0 0 ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+
+  const p180 = pt(180), p240 = pt(240), p300 = pt(300), p360 = pt(360);
+
+  const needleDeg = 180 + score * 1.8;
+  const needleRad = (needleDeg * Math.PI) / 180;
+  const nx = (cx + 65 * Math.cos(needleRad)).toFixed(1);
+  const ny = (cy + 65 * Math.sin(needleRad)).toFixed(1);
+
+  const accentColor =
+    score < 34 ? "#f87171" : score < 67 ? "#f59e0b" : "#34d399";
+  const label =
+    score < 34 ? "Baixo" : score < 67 ? "Moderado" : "Bom";
+
+  const factors = [
+    { label: "Dor", pct: painPct, color: "#f87171" },
+    { label: "Sono", pct: sleepPct, color: "#818cf8" },
+    { label: "Humor", pct: moodPct, color: "#fb923c" },
+  ];
+
+  return (
+    <div className="flex flex-col items-center">
+      <svg
+        viewBox="0 0 200 106"
+        className="w-full max-w-[220px]"
+        aria-label={`Índice de controle: ${score} de 100 — ${label}`}
+      >
+        {/* Track */}
+        <path
+          d={arc(p180, p360)}
+          fill="none"
+          stroke="oklch(0.92 0.015 85)"
+          strokeWidth="18"
+          strokeLinecap="round"
+        />
+        {/* Colored zones */}
+        <path d={arc(p180, p240)} fill="none" stroke="#fca5a5" strokeWidth="14" strokeLinecap="butt" />
+        <path d={arc(p240, p300)} fill="none" stroke="#fde68a" strokeWidth="14" strokeLinecap="butt" />
+        <path d={arc(p300, p360)} fill="none" stroke="#6ee7b7" strokeWidth="14" strokeLinecap="round" />
+        {/* Zone dividers */}
+        {[240, 300].map((deg) => {
+          const rad = (deg * Math.PI) / 180;
+          return (
+            <line
+              key={deg}
+              x1={(cx + 87 * Math.cos(rad)).toFixed(1)}
+              y1={(cy + 87 * Math.sin(rad)).toFixed(1)}
+              x2={(cx + 73 * Math.cos(rad)).toFixed(1)}
+              y2={(cy + 73 * Math.sin(rad)).toFixed(1)}
+              stroke="#fff"
+              strokeWidth="2.5"
+            />
+          );
+        })}
+        {/* Needle */}
+        <line x1={cx} y1={cy} x2={nx} y2={ny} stroke="#3d1a00" strokeWidth="3" strokeLinecap="round" />
+        <circle cx={cx} cy={cy} r="7" fill="#3d1a00" />
+        <circle cx={cx} cy={cy} r="3" fill="#fff8f0" />
+      </svg>
+
+      {/* Score */}
+      <div className="mt-1 text-center">
+        <p className="font-display text-4xl font-bold leading-none" style={{ color: accentColor }}>
+          {score}
+        </p>
+        <p className="mt-0.5 text-xs text-muted-foreground">de 100 · {label}</p>
+      </div>
+
+      {/* Factor bars */}
+      <div className="mt-4 w-full space-y-2.5 border-t border-border pt-4">
+        {factors.map((f) => (
+          <div key={f.label} className="flex items-center gap-2.5 text-xs">
+            <span className="w-10 shrink-0 text-muted-foreground">{f.label}</span>
+            <div className="flex-1 h-1.5 rounded-full bg-border overflow-hidden">
+              <div
+                className="h-full rounded-full"
+                style={{ width: `${f.pct}%`, backgroundColor: f.color }}
+              />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 function Dashboard() {
   useEffect(() => {
@@ -45,6 +217,35 @@ function Dashboard() {
       .sort((a, b) => (a.date < b.date ? -1 : 1));
     return upcoming[0] ?? null;
   }, [db.appointments, t]);
+
+  const controlScore = useMemo(() => {
+    if (!hydrated) return { score: 50, painPct: 50, sleepPct: 50, moodPct: 50 };
+    const sevenAgo = new Date();
+    sevenAgo.setDate(sevenAgo.getDate() - 7);
+    const sevenAgoStr = sevenAgo.toISOString().slice(0, 10);
+    const recentSymps = db.symptoms.filter((s) => s.date >= sevenAgoStr);
+    const recentSleep = db.sleep.filter((s) => s.date >= sevenAgoStr);
+    const painPct =
+      recentSymps.length > 0
+        ? Math.round(
+            ((10 - recentSymps.reduce((sum, s) => sum + s.pain, 0) / recentSymps.length) / 10) * 100,
+          )
+        : 50;
+    const sleepPct =
+      recentSleep.length > 0
+        ? Math.round(
+            ((recentSleep.reduce((sum, s) => sum + s.quality, 0) / recentSleep.length - 1) / 4) * 100,
+          )
+        : 50;
+    const moodPct =
+      recentSymps.length > 0
+        ? Math.round(
+            ((recentSymps.reduce((sum, s) => sum + s.mood, 0) / recentSymps.length - 1) / 4) * 100,
+          )
+        : 50;
+    const score = Math.round(painPct * 0.5 + sleepPct * 0.3 + moodPct * 0.2);
+    return { score, painPct, sleepPct, moodPct };
+  }, [db.symptoms, db.sleep, hydrated]);
 
   const painToday = todayEntry?.pain ?? null;
   const painColor =
@@ -156,6 +357,7 @@ function Dashboard() {
       </section>
 
       <section className="mt-8 grid gap-6 lg:grid-cols-3">
+        {/* Sintomas recentes */}
         <div className="lg:col-span-2">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-display text-xl font-semibold">Sintomas recentes</h2>
@@ -200,18 +402,21 @@ function Dashboard() {
           </div>
         </div>
 
+        {/* Índice de Controle */}
         <div>
-          <h2 className="mb-3 font-display text-xl font-semibold">Ação rápida</h2>
-          <Link
-            to="/diario"
-            className="soft-card flex flex-col items-start gap-2 bg-gradient-to-br from-primary to-primary/80 p-6 text-primary-foreground transition-transform hover:-translate-y-0.5"
-          >
-            <NotebookPen className="h-6 w-6" />
-            <p className="font-display text-lg font-semibold">Registrar sintomas</p>
-            <p className="text-sm opacity-90">Leva menos de 30 segundos.</p>
-          </Link>
+          <h2 className="mb-3 font-display text-xl font-semibold">Índice de Controle</h2>
+          <div className="soft-card p-5">
+            <ControlGauge
+              score={controlScore.score}
+              painPct={controlScore.painPct}
+              sleepPct={controlScore.sleepPct}
+              moodPct={controlScore.moodPct}
+            />
+          </div>
         </div>
       </section>
+
+      <InsightsDoDia />
     </AppShell>
   );
 }
