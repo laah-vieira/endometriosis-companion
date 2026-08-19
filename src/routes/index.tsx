@@ -106,7 +106,8 @@ function ControlGauge({ score }: { score: number }) {
     });
   }, []);
 
-  // 4 zonas: 0–39 / 40–59 / 60–79 / 80–100
+  // O índice interno permanece em 0–100; a apresentação segue a escala visual 0–10.
+  const gaugeValue = score / 10;
   const accentColor =
     score >= 80 ? GAUGE_COLORS.z4
     : score >= 60 ? GAUGE_COLORS.z3
@@ -127,25 +128,20 @@ function ControlGauge({ score }: { score: number }) {
         startAngle: 180,
         endAngle: 0,
         min: 0,
-        max: 100,
+        max: 10,
         radius: "88%",
-        center: ["50%", "54%"],
+        center: ["50%", "58%"],
 
-        // — Arco principal: 4 tonalidades amarelas com glow —
         axisLine: {
           roundCap: true,
           lineStyle: {
             width: 36,
             color: [
-              [0.39, GAUGE_COLORS.z1], // 0–39  Alto impacto
-              [0.59, GAUGE_COLORS.z2], // 40–59 Controle insuficiente
-              [0.79, GAUGE_COLORS.z3], // 60–79 Atenção
-              [1,    GAUGE_COLORS.z4], // 80–100 Bem controlada
+              [0.39, GAUGE_COLORS.z1],
+              [0.59, GAUGE_COLORS.z2],
+              [0.79, GAUGE_COLORS.z3],
+              [1, GAUGE_COLORS.z4],
             ],
-            shadowBlur: 20,
-            shadowColor: "rgba(200,130,0,0.45)",
-            shadowOffsetX: 0,
-            shadowOffsetY: 6,
           },
         },
 
@@ -155,23 +151,24 @@ function ControlGauge({ score }: { score: number }) {
           distance: -40,
           length: 10,
           splitNumber: 5,
-          lineStyle: { color: "rgba(255,245,200,0.50)", width: 1.5 },
+          lineStyle: { color: "#fff8e8", width: 2 },
         },
 
-        // — Divisores maiores a cada 10 pontos —
         splitLine: {
           show: true,
           distance: -44,
           length: 20,
-          lineStyle: {
-            color: "rgba(255,245,200,0.75)",
-            width: 3,
-            shadowBlur: 6,
-            shadowColor: "rgba(255,200,0,0.4)",
-          },
+          lineStyle: { color: "#fff8e8", width: 3 },
         },
 
-        axisLabel: { show: false },
+        axisLabel: {
+          show: true,
+          distance: -58,
+          color: "#604018",
+          fontSize: 18,
+          fontWeight: 700,
+          formatter: (value: number) => (value % 2 === 0 ? `${value}` : ""),
+        },
 
         // — Ponteiro largo sem ponta customizada —
         pointer: {
@@ -180,10 +177,6 @@ function ControlGauge({ score }: { score: number }) {
           offsetCenter: [0, 0],
           itemStyle: {
             color: GAUGE_COLORS.pointer,
-            shadowBlur: 12,
-            shadowColor: "rgba(0,0,0,0.45)",
-            shadowOffsetX: 0,
-            shadowOffsetY: 3,
           },
         },
 
@@ -197,9 +190,7 @@ function ControlGauge({ score }: { score: number }) {
           keepAspect: false,
           itemStyle: {
             color: GAUGE_COLORS.pointer,
-            shadowBlur: 10,
-            shadowColor: "rgba(0,0,0,0.4)",
-            borderColor: "#f5c518",
+              borderColor: "#fff8e8",
             borderWidth: 3,
           },
         },
@@ -213,12 +204,10 @@ function ControlGauge({ score }: { score: number }) {
           fontWeight: "bold",
           fontFamily: "Fraunces, Georgia, serif",
           color: accentColor,
-          shadowBlur: 8,
-          shadowColor: "rgba(180,100,0,0.3)",
           formatter: (v: number) => `${Math.round(v)}`,
         },
 
-        data: [{ value: score }],
+        data: [{ value: gaugeValue }],
       },
     ],
   };
@@ -451,15 +440,8 @@ function Dashboard() {
             </PopoverContent>
           </Popover>
         </div>
-        <div className="relative overflow-hidden rounded-3xl">
-          <img
-            src="/girassol-gauge-fundo.svg"
-            alt="Ilustração de girassol em tons amarelos e terrosos"
-            className="block h-auto w-full"
-          />
-          <div className="absolute inset-0 flex items-center justify-center p-5 sm:p-6">
-            <ControlGauge score={controlScore.score} />
-          </div>
+        <div className="soft-card rounded-3xl p-5 sm:p-6">
+          <ControlGauge score={controlScore.score} />
         </div>
       </section>
 
