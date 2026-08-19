@@ -89,11 +89,11 @@ function InsightsDoDia() {
 
 // Paleta full-yellow — 4 tonalidades do mais escuro (crítico) ao mais vivo (bom)
 const GAUGE_COLORS = {
-  z1:      "#a34718", // 0–39  · terracota profundo (Alto impacto)
-  z2:      "#d59a24", // 40–59 · dourado quente (Controle insuficiente)
-  z3:      "#a9a734", // 60–79 · oliva solar (Atenção)
-  z4:      "#52701e", // 80–100· verde folha (Bem controlada)
-  pointer: "#4f3a18", // marrom da semente
+  z1:      "#6b2100", // 0–39  · âmbar queimado profundo  (Alto impacto)
+  z2:      "#b45309", // 40–59 · âmbar escuro             (Controle insuficiente)
+  z3:      "#d97706", // 60–79 · âmbar médio              (Atenção)
+  z4:      "#f5c518", // 80–100· amarelo sunflower vivo   (Bem controlada)
+  pointer: "#3d1f00", // marrom profundo
 };
 
 function ControlGauge({ score }: { score: number }) {
@@ -106,8 +106,6 @@ function ControlGauge({ score }: { score: number }) {
     });
   }, []);
 
-  // O índice interno permanece em 0–100; a apresentação segue a escala visual 0–10.
-  const gaugeValue = score / 10;
   const accentColor =
     score >= 80 ? GAUGE_COLORS.z4
     : score >= 60 ? GAUGE_COLORS.z3
@@ -128,9 +126,9 @@ function ControlGauge({ score }: { score: number }) {
         startAngle: 180,
         endAngle: 0,
         min: 0,
-        max: 10,
+        max: 100,
         radius: "88%",
-        center: ["50%", "58%"],
+        center: ["50%", "54%"],
 
         axisLine: {
           roundCap: true,
@@ -151,24 +149,22 @@ function ControlGauge({ score }: { score: number }) {
           distance: -40,
           length: 10,
           splitNumber: 5,
-          lineStyle: { color: "#fff8e8", width: 2 },
+          lineStyle: { color: "rgba(255,245,200,0.50)", width: 1.5 },
         },
 
         splitLine: {
           show: true,
           distance: -44,
           length: 20,
-          lineStyle: { color: "#fff8e8", width: 3 },
+          lineStyle: {
+            color: "rgba(255,245,200,0.75)",
+            width: 3,
+            shadowBlur: 6,
+            shadowColor: "rgba(255,200,0,0.4)",
+          },
         },
 
-        axisLabel: {
-          show: true,
-          distance: -58,
-          color: "#604018",
-          fontSize: 18,
-          fontWeight: 700,
-          formatter: (value: number) => (value % 2 === 0 ? `${value}` : ""),
-        },
+        axisLabel: { show: false },
 
         // — Ponteiro largo sem ponta customizada —
         pointer: {
@@ -177,6 +173,10 @@ function ControlGauge({ score }: { score: number }) {
           offsetCenter: [0, 0],
           itemStyle: {
             color: GAUGE_COLORS.pointer,
+            shadowBlur: 12,
+            shadowColor: "rgba(0,0,0,0.45)",
+            shadowOffsetX: 0,
+            shadowOffsetY: 3,
           },
         },
 
@@ -190,8 +190,10 @@ function ControlGauge({ score }: { score: number }) {
           keepAspect: false,
           itemStyle: {
             color: GAUGE_COLORS.pointer,
-              borderColor: "#fff8e8",
+            borderColor: "#f5c518",
             borderWidth: 3,
+            shadowBlur: 10,
+            shadowColor: "rgba(0,0,0,0.4)",
           },
         },
 
@@ -204,10 +206,12 @@ function ControlGauge({ score }: { score: number }) {
           fontWeight: "bold",
           fontFamily: "Fraunces, Georgia, serif",
           color: accentColor,
+          shadowBlur: 8,
+          shadowColor: "rgba(180,100,0,0.3)",
           formatter: (v: number) => `${Math.round(v)}`,
         },
 
-        data: [{ value: gaugeValue }],
+        data: [{ value: score }],
       },
     ],
   };
