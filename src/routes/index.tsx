@@ -451,13 +451,13 @@ function Dashboard() {
             </PopoverContent>
           </Popover>
         </div>
-        <div className="relative overflow-hidden rounded-3xl border border-border shadow-sm">
+        <div className="relative overflow-hidden rounded-3xl">
           <img
             src="/girassol-gauge-fundo.svg"
             alt="Ilustração de girassol em tons amarelos e terrosos"
-            className="absolute inset-0 h-full w-full object-cover"
+            className="block h-auto w-full"
           />
-          <div className="relative bg-background/60 p-5 backdrop-blur-[1px] sm:p-6">
+          <div className="absolute inset-0 flex items-center justify-center p-5 sm:p-6">
             <ControlGauge score={controlScore.score} />
           </div>
         </div>
