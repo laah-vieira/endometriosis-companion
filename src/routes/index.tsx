@@ -13,7 +13,9 @@ import {
   Wind,
   Frown,
   Lightbulb,
+  Info,
 } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 export const Route = createFileRoute("/")({
   component: Dashboard,
@@ -104,7 +106,6 @@ function ControlGauge({ score }: { score: number }) {
     });
   }, []);
 
-  // 4 zonas: 0–39 / 40–59 / 60–79 / 80–100
   const accentColor =
     score >= 80 ? GAUGE_COLORS.z4
     : score >= 60 ? GAUGE_COLORS.z3
@@ -129,21 +130,16 @@ function ControlGauge({ score }: { score: number }) {
         radius: "88%",
         center: ["50%", "54%"],
 
-        // — Arco principal: 4 tonalidades amarelas com glow —
         axisLine: {
           roundCap: true,
           lineStyle: {
             width: 36,
             color: [
-              [0.39, GAUGE_COLORS.z1], // 0–39  Alto impacto
-              [0.59, GAUGE_COLORS.z2], // 40–59 Controle insuficiente
-              [0.79, GAUGE_COLORS.z3], // 60–79 Atenção
-              [1,    GAUGE_COLORS.z4], // 80–100 Bem controlada
+              [0.39, GAUGE_COLORS.z1],
+              [0.59, GAUGE_COLORS.z2],
+              [0.79, GAUGE_COLORS.z3],
+              [1, GAUGE_COLORS.z4],
             ],
-            shadowBlur: 20,
-            shadowColor: "rgba(200,130,0,0.45)",
-            shadowOffsetX: 0,
-            shadowOffsetY: 6,
           },
         },
 
@@ -156,7 +152,6 @@ function ControlGauge({ score }: { score: number }) {
           lineStyle: { color: "rgba(255,245,200,0.50)", width: 1.5 },
         },
 
-        // — Divisores maiores a cada 10 pontos —
         splitLine: {
           show: true,
           distance: -44,
@@ -164,8 +159,6 @@ function ControlGauge({ score }: { score: number }) {
           lineStyle: {
             color: "rgba(255,245,200,0.75)",
             width: 3,
-            shadowBlur: 6,
-            shadowColor: "rgba(255,200,0,0.4)",
           },
         },
 
@@ -178,10 +171,6 @@ function ControlGauge({ score }: { score: number }) {
           offsetCenter: [0, 0],
           itemStyle: {
             color: GAUGE_COLORS.pointer,
-            shadowBlur: 12,
-            shadowColor: "rgba(0,0,0,0.45)",
-            shadowOffsetX: 0,
-            shadowOffsetY: 3,
           },
         },
 
@@ -195,8 +184,6 @@ function ControlGauge({ score }: { score: number }) {
           keepAspect: false,
           itemStyle: {
             color: GAUGE_COLORS.pointer,
-            shadowBlur: 10,
-            shadowColor: "rgba(0,0,0,0.4)",
             borderColor: "#f5c518",
             borderWidth: 3,
           },
@@ -211,8 +198,6 @@ function ControlGauge({ score }: { score: number }) {
           fontWeight: "bold",
           fontFamily: "Fraunces, Georgia, serif",
           color: accentColor,
-          shadowBlur: 8,
-          shadowColor: "rgba(180,100,0,0.3)",
           formatter: (v: number) => `${Math.round(v)}`,
         },
 
@@ -432,11 +417,32 @@ function Dashboard() {
 
       {/* Índice de Controle — full width acima dos sintomas */}
       <section className="mt-8">
-        <h2 className="mb-3 font-display text-xl font-semibold">
-          Índice de Controle da Endometriose
-        </h2>
-        <div className="soft-card p-5 sm:p-6">
-          <ControlGauge score={controlScore.score} />
+        <div className="mb-3 flex items-center gap-2">
+          <h2 className="font-display text-xl font-semibold">ICEA</h2>
+          <Popover>
+            <PopoverTrigger asChild>
+              <button
+                type="button"
+                aria-label="Sobre o ICEA"
+                className="grid h-6 w-6 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <Info className="h-4 w-4" />
+              </button>
+            </PopoverTrigger>
+            <PopoverContent className="w-72 text-sm leading-relaxed" side="top">
+              Índice de Controle da Endometriose / Adenomiose
+            </PopoverContent>
+          </Popover>
+        </div>
+        <div className="relative overflow-hidden rounded-3xl">
+          <img
+            src="/girassol-gauge-fundo.svg"
+            alt="Ilustração de girassol com indicador de controle"
+            className="block h-auto w-full"
+          />
+          <div className="absolute inset-0 flex items-center justify-center p-5 sm:p-6">
+            <ControlGauge score={controlScore.score} />
+          </div>
         </div>
       </section>
 
