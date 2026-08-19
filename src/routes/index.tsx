@@ -159,8 +159,6 @@ function ControlGauge({ score }: { score: number }) {
           lineStyle: {
             color: "rgba(255,245,200,0.75)",
             width: 3,
-            shadowBlur: 6,
-            shadowColor: "rgba(255,200,0,0.4)",
           },
         },
 
@@ -173,10 +171,6 @@ function ControlGauge({ score }: { score: number }) {
           offsetCenter: [0, 0],
           itemStyle: {
             color: GAUGE_COLORS.pointer,
-            shadowBlur: 12,
-            shadowColor: "rgba(0,0,0,0.45)",
-            shadowOffsetX: 0,
-            shadowOffsetY: 3,
           },
         },
 
@@ -192,8 +186,6 @@ function ControlGauge({ score }: { score: number }) {
             color: GAUGE_COLORS.pointer,
             borderColor: "#f5c518",
             borderWidth: 3,
-            shadowBlur: 10,
-            shadowColor: "rgba(0,0,0,0.4)",
           },
         },
 
@@ -206,8 +198,6 @@ function ControlGauge({ score }: { score: number }) {
           fontWeight: "bold",
           fontFamily: "Fraunces, Georgia, serif",
           color: accentColor,
-          shadowBlur: 8,
-          shadowColor: "rgba(180,100,0,0.3)",
           formatter: (v: number) => `${Math.round(v)}`,
         },
 
@@ -444,8 +434,15 @@ function Dashboard() {
             </PopoverContent>
           </Popover>
         </div>
-        <div className="soft-card rounded-3xl p-5 sm:p-6">
-          <ControlGauge score={controlScore.score} />
+        <div className="relative overflow-hidden rounded-3xl">
+          <img
+            src="/girassol-gauge-fundo.svg"
+            alt="Ilustração de girassol com indicador de controle"
+            className="block h-auto w-full"
+          />
+          <div className="absolute inset-0 flex items-center justify-center p-5 sm:p-6">
+            <ControlGauge score={controlScore.score} />
+          </div>
         </div>
       </section>
 
