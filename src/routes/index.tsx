@@ -13,7 +13,9 @@ import {
   Wind,
   Frown,
   Lightbulb,
+  Info,
 } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 export const Route = createFileRoute("/")({
   component: Dashboard,
@@ -87,11 +89,11 @@ function InsightsDoDia() {
 
 // Paleta full-yellow — 4 tonalidades do mais escuro (crítico) ao mais vivo (bom)
 const GAUGE_COLORS = {
-  z1:      "#6b2100", // 0–39  · âmbar queimado profundo  (Alto impacto)
-  z2:      "#b45309", // 40–59 · âmbar escuro             (Controle insuficiente)
-  z3:      "#d97706", // 60–79 · âmbar médio              (Atenção)
-  z4:      "#f5c518", // 80–100· amarelo sunflower vivo   (Bem controlada)
-  pointer: "#3d1f00", // marrom profundo
+  z1:      "#a34718", // 0–39  · terracota profundo (Alto impacto)
+  z2:      "#d59a24", // 40–59 · dourado quente (Controle insuficiente)
+  z3:      "#a9a734", // 60–79 · oliva solar (Atenção)
+  z4:      "#52701e", // 80–100· verde folha (Bem controlada)
+  pointer: "#4f3a18", // marrom da semente
 };
 
 function ControlGauge({ score }: { score: number }) {
@@ -432,11 +434,32 @@ function Dashboard() {
 
       {/* Índice de Controle — full width acima dos sintomas */}
       <section className="mt-8">
-        <h2 className="mb-3 font-display text-xl font-semibold">
-          Índice de Controle da Endometriose
-        </h2>
-        <div className="soft-card p-5 sm:p-6">
-          <ControlGauge score={controlScore.score} />
+        <div className="mb-3 flex items-center gap-2">
+          <h2 className="font-display text-xl font-semibold">ICEA</h2>
+          <Popover>
+            <PopoverTrigger asChild>
+              <button
+                type="button"
+                aria-label="Sobre o ICEA"
+                className="grid h-6 w-6 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <Info className="h-4 w-4" />
+              </button>
+            </PopoverTrigger>
+            <PopoverContent className="w-72 text-sm leading-relaxed" side="top">
+              Índice de Controle da Endometriose / Adenomiose
+            </PopoverContent>
+          </Popover>
+        </div>
+        <div className="relative overflow-hidden rounded-3xl border border-border shadow-sm">
+          <img
+            src="/girassol-gauge-fundo.svg"
+            alt="Ilustração de girassol em tons amarelos e terrosos"
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+          <div className="relative bg-background/60 p-5 backdrop-blur-[1px] sm:p-6">
+            <ControlGauge score={controlScore.score} />
+          </div>
         </div>
       </section>
 
